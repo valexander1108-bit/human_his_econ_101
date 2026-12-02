@@ -130,11 +130,11 @@ def app():
     # Equilibria markers
     from math import isnan
     if not (isnan(q_priv) or isnan(p_priv)):
-        add_point(fig, q_priv, p_priv, "(Q_private, P_private)")
+        add_point(fig, q_priv, p_priv, "Private equilibrium", color="#33658A", position="bottom center")
         fig.add_shape(type="line", x0=q_priv, y0=0, x1=q_priv, y1=p_priv, line=dict(dash="dot", width=1))
         fig.add_shape(type="line", x0=0, y0=p_priv, x1=q_priv, y1=p_priv, line=dict(dash="dot", width=1))
     if show_social_curve and not (isnan(q_soc) or isnan(p_soc)):
-        add_point(fig, q_soc, p_soc, "(Q_social, P_social)")
+        add_point(fig, q_soc, p_soc, "Social optimum", symbol="diamond")
         fig.add_shape(type="line", x0=q_soc, y0=0, x1=q_soc, y1=p_soc, line=dict(dash="dot", width=1, color="#2ca02c"))
         fig.add_shape(type="line", x0=0, y0=p_soc, x1=q_soc, y1=p_soc, line=dict(dash="dot", width=1, color="#2ca02c"))
 

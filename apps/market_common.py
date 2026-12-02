@@ -51,29 +51,34 @@ def add_guides(fig, q, p, label):
     fig.add_shape(type="line", x0=0, y0=p, x1=q, y1=p, line=dict(dash="dot", width=1))
 
 
-def add_surplus_areas(fig, demand, supply, q, price, show_cs=True, show_ps=True):
-    cs = max(0.0, 0.5 * max(line_y(demand, 0) - price, 0) * q)
-    ps = max(0.0, 0.5 * max(price - line_y(supply, 0), 0) * q)
-    if q <= 0:
-        return 0.0, 0.0
+def add_surplus_areas(fig, demand, supply, q, price, show_cs=True, show_ps=True, *,
+                      supply_quantity=None, seller_price=None,
+                      demand_label="Consumer surplus", supply_label="Producer surplus"):
+    """Use separate quantities for trade and separate prices for a tax wedge."""
+    qs = q if supply_quantity is None else supply_quantity
+    ps_price = price if seller_price is None else seller_price
+    demand_end = line_y(demand, q)
+    supply_end = line_y(supply, qs)
+    cs = max(0.0, (demand.a + demand_end - 2 * price) * q / 2)
+    ps = max(0.0, (2 * ps_price - supply.a - supply_end) * qs / 2)
     if show_cs and cs > 0:
         fig.add_trace(go.Scatter(
             x=[0, q, q, 0],
-            y=[price, price, line_y(demand, q), line_y(demand, 0)],
+            y=[price, price, demand_end, demand.a],
             mode="lines",
             fill="toself",
-            name="Consumer surplus",
+            name=demand_label,
             line=dict(width=0),
             fillcolor=CS_COLOR,
             hoverinfo="skip",
         ))
     if show_ps and ps > 0:
         fig.add_trace(go.Scatter(
-            x=[0, q, q, 0],
-            y=[line_y(supply, 0), line_y(supply, q), price, price],
+            x=[0, qs, qs, 0],
+            y=[supply.a, supply_end, ps_price, ps_price],
             mode="lines",
             fill="toself",
-            name="Producer surplus",
+            name=supply_label,
             line=dict(width=0),
             fillcolor=PS_COLOR,
             hoverinfo="skip",
@@ -81,19 +86,20 @@ def add_surplus_areas(fig, demand, supply, q, price, show_cs=True, show_ps=True)
     return cs, ps
 
 
-def add_dwl(fig, demand, supply, q_traded, q_eq):
+def add_dwl(fig, demand, supply, q_traded, q_eq, *, show=True):
     if q_traded >= q_eq:
         return 0.0
-    fig.add_trace(go.Scatter(
-        x=[q_traded, q_eq, q_traded],
-        y=[line_y(supply, q_traded), line_y(demand, q_eq), line_y(demand, q_traded)],
-        mode="lines",
-        fill="toself",
-        name="Deadweight loss",
-        line=dict(width=0),
-        fillcolor=DWL_COLOR,
-        hoverinfo="skip",
-    ))
+    if show:
+        fig.add_trace(go.Scatter(
+            x=[q_traded, q_eq, q_traded],
+            y=[line_y(supply, q_traded), line_y(demand, q_eq), line_y(demand, q_traded)],
+            mode="lines",
+            fill="toself",
+            name="Deadweight loss",
+            line=dict(width=0),
+            fillcolor=DWL_COLOR,
+            hoverinfo="skip",
+        ))
     return max(0.0, 0.5 * (line_y(demand, q_traded) - line_y(supply, q_traded)) * (q_eq - q_traded))
 
 

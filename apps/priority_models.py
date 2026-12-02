@@ -130,9 +130,6 @@ def labor_policy_app():
     supply_slope = st.sidebar.slider("Labor supply slope", 0.10, 2.00, 0.45, 0.05)
     wedge = st.sidebar.slider("Policy wedge", 0.0, 50.0, 12.0, 1.0)
 
-    q = np.linspace(0, 120, 300)
-    demand = demand_intercept - demand_slope * q
-    supply = supply_intercept + supply_slope * q
     q_eq = (demand_intercept - supply_intercept) / (demand_slope + supply_slope)
     w_eq = demand_intercept - demand_slope * q_eq
 
@@ -144,18 +141,22 @@ def labor_policy_app():
         worker_wage = firm_cost = wage
         label = f"unemployment = {max(qs - qd, 0):.1f}"
     elif policy == "Payroll tax":
-        taxed_supply = supply + wedge
         q_trade = (demand_intercept - supply_intercept - wedge) / (demand_slope + supply_slope)
         firm_cost = demand_intercept - demand_slope * q_trade
         worker_wage = firm_cost - wedge
         label = "tax incidence wedge"
     else:
-        subsidy_demand = demand + wedge
         q_trade = (demand_intercept + wedge - supply_intercept) / (demand_slope + supply_slope)
         worker_wage = supply_intercept + supply_slope * q_trade
         firm_cost = worker_wage - wedge
         label = "subsidy expands employment"
 
+    xmax = max(120, q_eq * 1.08, q_trade * 1.08)
+    if policy == "Minimum wage":
+        xmax = max(xmax, qs * 1.08)
+    q = np.linspace(0, xmax, 300)
+    demand = demand_intercept - demand_slope * q
+    supply = supply_intercept + supply_slope * q
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=q[demand >= 0], y=demand[demand >= 0], name="Labor demand / MRP", line=dict(width=3, color=GREEN)))
     fig.add_trace(go.Scatter(x=q, y=supply, name="Labor supply", line=dict(width=3, color=GOLD)))
@@ -164,9 +165,17 @@ def labor_policy_app():
     if policy == "Wage subsidy":
         fig.add_trace(go.Scatter(x=q[demand + wedge >= 0], y=(demand + wedge)[demand + wedge >= 0], name="Demand incl. subsidy", line=dict(width=3, color=BLUE, dash="dash")))
     if policy == "Minimum wage":
-        fig.add_shape(type="line", x0=0, x1=120, y0=worker_wage, y1=worker_wage, line=dict(width=2, dash="dash", color=RED))
-    fig.add_trace(go.Scatter(x=[q_eq], y=[w_eq], mode="markers+text", text=["Market"], textposition="top center", marker=dict(size=11, color=SAGE), name="Market equilibrium"))
-    fig.add_trace(go.Scatter(x=[q_trade], y=[worker_wage], mode="markers+text", text=["Policy"], textposition="top center", marker=dict(size=12, color=POINT), name="Policy outcome"))
+        fig.add_shape(type="line", x0=0, x1=xmax, y0=worker_wage, y1=worker_wage, line=dict(width=2, dash="dash", color=RED))
+    if q_eq >= 0:
+        fig.add_scatter(x=[q_eq], y=[w_eq], mode="markers+text", text=["Market"], textposition="bottom center",
+                        marker=dict(size=11, color=SAGE, symbol="circle-open"), name="Market equilibrium")
+    if q_trade >= 0:
+        fig.add_scatter(x=[q_trade], y=[worker_wage], mode="markers+text", text=["Worker wage"], textposition="top center",
+                        marker=dict(size=10, color=POINT), name="Worker wage")
+        if abs(firm_cost - worker_wage) > 1e-9:
+            fig.add_scatter(x=[q_trade], y=[firm_cost], mode="markers+text", text=["Firm cost"],
+                            textposition="bottom center", marker=dict(size=11, color=BLUE, symbol="diamond"),
+                            name="Firm labor cost")
     fig.update_xaxes(title="Labor hours / employment")
     fig.update_yaxes(title="Wage or labor cost")
     st.plotly_chart(finish(fig), use_container_width=True, key="labor_policy_chart")

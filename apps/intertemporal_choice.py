@@ -29,11 +29,12 @@ def app():
     visible = indiff <= ymax
 
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=[0, x_int], y=[y_int, 0], mode="lines", name="Intertemporal budget", line=dict(width=3, color="#6C7A61")))
+    fig.add_scatter(x=[0, x_int], y=[y_int, 0], mode="lines+markers", name="Intertemporal budget",
+                    marker=dict(size=8, symbol="square"), cliponaxis=False, line=dict(width=3, color="#6C7A61"))
     if u > 0:
         fig.add_trace(go.Scatter(x=c_vals[visible], y=indiff[visible], mode="lines", name="Best indifference curve", line=dict(width=3, color="#1d511e")))
-    fig.add_trace(go.Scatter(x=[y_now], y=[y_future], mode="markers+text", name="Endowment", text=["Endowment"], textposition="top center", marker=dict(size=11, color="#C49A6C")))
-    fig.add_trace(go.Scatter(x=[c_now], y=[c_future], mode="markers+text", name="Choice", text=["Choice"], textposition="top center", marker=dict(size=12, color="#B38210")))
+    fig.add_trace(go.Scatter(x=[y_now], y=[y_future], mode="markers+text", name="Endowment", text=["Endowment"], textposition="bottom center", marker=dict(size=16, symbol="circle-open", color="#33658A"), cliponaxis=False))
+    fig.add_trace(go.Scatter(x=[c_now], y=[c_future], mode="markers+text", name="Choice", text=["Choice"], textposition="top center", marker=dict(size=9, color="#B38210"), cliponaxis=False))
     fig.update_xaxes(range=[0, xmax], title="Consumption today")
     fig.update_yaxes(range=[0, ymax], title="Consumption next period")
     fig.update_layout(height=540, legend=dict(orientation="h", y=1.04, x=0), margin=dict(l=40, r=20, t=20, b=40))

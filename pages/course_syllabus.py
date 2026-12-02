@@ -6,16 +6,7 @@ import streamlit.components.v1 as components
 
 from modules_data import MICRO_MODULES
 from data.module_summaries import MODULE_SUMMARIES
-
-
-def _module_display_title(module: dict) -> str:
-    format_label = module.get("format")
-    format_suffix = ""
-    if format_label == "ASYNC":
-        format_suffix = " [ASYNC]"
-    elif format_label == "BRIDGE":
-        format_suffix = " [BRIDGE]"
-    return f"Module {module['id']}: {module['title']}{format_suffix}"
+from data.module_titles import module_heading
 
 
 def _module_anchor(display_title: str) -> str:
@@ -81,9 +72,9 @@ _This course uses a **tiered learning structure** to support a wide range of lea
 
 - **Baseline — _Intuition & Big Ideas_** — A conceptual introduction that builds economic intuition before formal tools.  
 
-- **Tier 1 — _Math Support & Core Definitions_** — Core economic vocabulary and basic theory for students who may have difficulty with mathematics coming into the course.   
-                
-- **Tier 2 — _General Education Standard (Assessed at this Tier)_** — Graphical, numerical, and applied reasoning for students taking the course as general education, using tables, formulas, linear equations, slopes, percentages, and area calculations. No coding, calculus, or linear algebra is required.
+- **Main Learning Objectives (Tier 2)** define what every student should be able to do and guide course assessments. Students use graphs, tables, formulas, linear equations, slopes, percentages, and area calculations. No coding, calculus, or linear algebra is required.
+
+- **Supporting Concepts and Math (Tier 1)** cover the vocabulary and skills students use to work toward the main objectives.
                 
 - **Tier 3 — _Quantitative Extension_** — Optional deeper work using advanced algebra, introductory calculus, coding, simulation, data analysis, and more formal model critique.
 """)
@@ -108,226 +99,188 @@ _This course uses a **tiered learning structure** to support a wide range of lea
 - The course draws on my own learning experiences with multiple economics texts (e.g. Mankiw, McConnell, Brue & Finn 19e, corECON) to deepen selected topics and ensure alignment to cannonical economic coursework. 
 """)
     st.markdown("---")
+
+
+def _embed_url(url: str) -> str:
+    if not url:
+        return url
+    if "canva.com" in url:
+        if "/edit" in url:
+            base = url.replace("/edit", "/view")
+            return f"{base}{'&' if '?' in base else '?'}embed"
+        if "/view" in url and "embed" not in url:
+            return f"{url}{'&' if '?' in url else '?'}embed"
+    if "docs.google.com/presentation" in url:
+        # Use the clean embed endpoint to avoid letterboxing bars
+        clean = url.split("#", 1)[0].split("?", 1)[0]
+        if "/preview" in clean:
+            return clean.replace("/preview", "/embed")
+        if "/edit" in clean:
+            return clean.replace("/edit", "/embed")
+        return clean
+    if "docs.google.com/document" in url:
+        clean = url.split("#", 1)[0].split("?", 1)[0]
+        if "/preview" in clean:
+            return clean
+        if "/edit" in clean:
+            return clean.replace("/edit", "/preview")
+        return clean
+    return url
+
+
+def _resource_items(value, default_label):
+    if not value:
+        return []
+    if isinstance(value, list):
+        return value
+    return [{"label": default_label, "url": value}]
+
+
+def _render_file_downloads(items, module_id, heading=None):
+    if not items:
+        return
+    if heading:
+        st.markdown(f"#### {heading}")
+    for item in items:
+        path = Path(item["path"])
+        if not path.exists():
+            st.warning(f"Missing file: {path.name}")
+            continue
+        mime = (
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+            if path.suffix.lower() == ".pptx"
+            else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        )
+        st.download_button(
+            label=f"Download {item.get('label', path.stem)}",
+            data=path.read_bytes(),
+            file_name=path.name,
+            mime=mime,
+            use_container_width=True,
+            key=f"download_{module_id}_{path.name}",
+        )
+
+
+def _render_module_slides(module_id, materials):
+    slide_items = _resource_items(materials.get("slides"), "Lecture Slides")
+    slide_files = materials.get("slide_files", [])
+    if not (slide_items or slide_files):
+        return
+
+    st.subheader("Lecture Slides", anchor=f"module-{module_id}-slides")
+    _render_file_downloads(slide_files, module_id)
+    for slide in slide_items:
+        if len(slide_items) > 1:
+            st.markdown(f"#### {slide.get('label', 'Lecture Slides')}")
+        url = slide["url"]
+        st.link_button("Open lecture slides", url)
+        components.html(
+            f'<iframe src="{_embed_url(url)}" width="100%" height="640" '
+            'style="border:0; background:transparent;" title="Lecture slides" allowfullscreen></iframe>',
+            height=660,
+        )
+
+
 def render_module_block(module: dict, open_module_id: int | None = None):
+    module_id = module["id"]
+    materials = module.get("materials", {})
     format_label = module.get("format")
-    title = _module_display_title(module)
+    title = module_heading(module_id, italic_note=True)
+    selected = module_id == open_module_id
     st.markdown("---")
     st.header(title, anchor=_module_anchor(title))
-    with st.expander("Learning Plan and Course Materials", expanded=(module["id"] == open_module_id)):
+    if selected:
+        _render_module_slides(module_id, materials)
+    with st.expander("Learning Plan and Course Materials", expanded=selected):
+        if not selected:
+            _render_module_slides(module_id, materials)
         openstax_optional = module.get("openstax", {}).get("optional", [])
         if format_label == "ASYNC":
             st.info("ASYNC MODULE: recorded lecture, worksheet, and independent application task.")
         elif format_label == "BRIDGE":
             st.info("BRIDGE MODULE: synthesis of Modules 1-5 and transition into the second half of the course.")
         
-        # Module 8 (and any future untiered modules)
+        render_module_summary(module)
+        big_questions = module.get("big_questions")
+        if big_questions:
+            st.markdown(big_questions)
+
+        models = materials.get("models", [])
+        if models:
+            st.markdown("#### Economic Models")
+            for model in models:
+                st.markdown(f"- [📊 {model['label']}]({model['url']})")
+
+        st.markdown("#### Independent Practice")
+        khan = materials.get("khan", [])
+        if khan:
+            for item in khan:
+                st.markdown(f"- [📘 {item['label']}]({item['url']})")
+        else:
+            st.markdown("_No independent practice links added yet._")
+
         if module.get("is_untiered", False):
-            render_module_summary(module)
             st.markdown(module.get("untiered_markdown", "_Coming soon._"))
         else:
-            render_module_summary(module)
-            big_questions = module.get("big_questions")
-            if big_questions:
-                st.markdown(big_questions)
-            primary_texts = module.get("materials", {}).get("primary_texts", [])
-            readings = module.get("materials", {}).get("readings", [])
+            st.markdown("---")
+            st.markdown(module.get("tier2_solid", "### Main Learning Objectives (Tier 2)\n_Coming soon._"))
+            st.markdown(module.get("tier1_definitions", "#### Supporting Concepts and Math (Tier 1)\n_Coming soon._"))
+            extensions_text = module.get("tier3_extensions")
+            primary_texts = materials.get("primary_texts", [])
+            if extensions_text or primary_texts:
+                with st.expander("Tier 3 — Quantitative Extension and Primary Readings", expanded=False):
+                    if extensions_text:
+                        st.markdown(extensions_text.removeprefix("#### Tier 3 — Quantitative Extension\n\n"))
+                    if primary_texts:
+                        st.markdown("#### Primary Readings")
+                        for pt in primary_texts:
+                            note = pt.get("note")
+                            meta_parts = [pt.get("tradition"), pt.get("era")]
+                            meta = f" ({', '.join([m for m in meta_parts if m])})" if any(meta_parts) else ""
+                            note_suffix = f" — {note}" if note else ""
+                            st.markdown(f"- [{pt['label']}]({pt['url']}){note_suffix}{meta}")
+            readings = materials.get("readings", [])
             if readings:
                 with st.expander("Textbook Readings", expanded=False):
                     for rd in readings:
                         st.markdown(f"- [{rd['label']}]({rd['url']})")
-            st.markdown("---")
-            st.markdown(module.get("tier1_definitions", "### Tier 1 – Math Support & Core Definitions\n_Coming soon._"))
-            st.markdown(module.get("tier2_solid", "### Tier 2 – General Education Standard (Assessment Tier)\n_Coming soon._"))
-            st.markdown(module.get("tier3_extensions", "### Tier 3 – Quantitative Extension\n_Coming soon._"))
-            if primary_texts:
-                with st.expander("Primary Literature Readings", expanded=False):
-                    st.markdown("_If you want the source texts behind these ideas, start here._")
-                    for pt in primary_texts:
-                        note = pt.get("note")
-                        meta_parts = [pt.get("tradition"), pt.get("era")]
-                        meta = f" ({', '.join([m for m in meta_parts if m])})" if any(meta_parts) else ""
-                        note_suffix = f" — {note}" if note else ""
-                        st.markdown(f"- [{pt['label']}]({pt['url']}){note_suffix}{meta}")
 
         st.markdown("---")
         st.markdown(f"### Module {module['id']} Course Materials")
 
-        materials = module.get("materials", {})
-        slides = materials.get("slides")
-        notes = materials.get("guided_notes")
         labs = materials.get("labs", [])
-        khan = materials.get("khan", [])
-        models = materials.get("models", [])
         extensions = materials.get("extensions", [])
         videos = materials.get("videos", [])
         audio = materials.get("audio", [])
-        slide_files = materials.get("slide_files", [])
         worksheet_files = materials.get("worksheet_files", [])
 
-        # Helper to generate embed-friendly Canva URLs
-        def _embed_url(url: str) -> str:
-            if not url:
-                return url
-            if "canva.com" in url:
-                if "/edit" in url:
-                    base = url.replace("/edit", "/view")
-                    return f"{base}{'&' if '?' in base else '?'}embed"
-                if "/view" in url and "embed" not in url:
-                    return f"{url}{'&' if '?' in url else '?'}embed"
-            if "docs.google.com/presentation" in url:
-                # Use the clean embed endpoint to avoid letterboxing bars
-                clean = url.split("#", 1)[0].split("?", 1)[0]
-                if "/preview" in clean:
-                    return clean.replace("/preview", "/embed")
-                if "/edit" in clean:
-                    return clean.replace("/edit", "/embed")
-                return clean
-            if "docs.google.com/document" in url:
-                clean = url.split("#", 1)[0].split("?", 1)[0]
-                if "/preview" in clean:
-                    return clean
-                if "/edit" in clean:
-                    return clean.replace("/edit", "/preview")
-                return clean
-            return url
+        _render_file_downloads(worksheet_files, module_id, "Worksheet Downloads")
 
-        def _resource_items(value, default_label):
-            if not value:
-                return []
-            if isinstance(value, list):
-                return value
-            return [{"label": default_label, "url": value}]
+        if labs:
+            st.markdown("#### Activities")
+            for lab in labs:
+                st.markdown(f"- [🧪 {lab['label']}]({lab['url']})")
 
-        def _google_file_id(url: str):
-            match = re.search(r"/d/([^/]+)", url or "")
-            return match.group(1) if match else None
+        if openstax_optional:
+            st.markdown("#### Read Ahead")
+            for rd in openstax_optional:
+                st.markdown(f"- [📖 {rd['label']}]({rd['url']})")
 
-        def _google_doc_downloads(url: str):
-            if "docs.google.com/document" not in (url or ""):
-                return {}
-            doc_id = _google_file_id(url)
-            if not doc_id:
-                return {}
-            base = f"https://docs.google.com/document/d/{doc_id}/export"
-            return {
-                "PDF": f"{base}?format=pdf",
-                "Word": f"{base}?format=docx",
-            }
+        background = materials.get("background", [])
+        if background:
+            st.markdown("#### Background Knowledge")
+            for item in background:
+                st.markdown(f"- [{item['label']}]({item['url']})")
 
-        def _render_resource_actions(url: str, include_downloads: bool = False):
-            downloads = _google_doc_downloads(url) if include_downloads else {}
-            button_count = 1 + len(downloads)
-            cols = st.columns(button_count)
-            cols[0].link_button("Open", url, use_container_width=True)
-            for col, (label, download_url) in zip(cols[1:], downloads.items()):
-                col.link_button(f"Download {label}", download_url, use_container_width=True)
+        if extensions or videos or audio:
+            st.markdown("#### Deeper Meanings")
+            for ext in extensions:
+                st.markdown(f"- [{ext['label']}]({ext['url']})")
+            for vid in videos:
+                st.markdown(f"- [🎥 {vid['label']}]({vid['url']})")
+            for a in audio:
+                st.markdown(f"- [🎧 {a['label']}]({a['url']})")
 
-        def _render_file_downloads(items, heading):
-            if not items:
-                return
-            st.markdown(f"#### {heading}")
-            for item in items:
-                path = Path(item["path"])
-                if not path.exists():
-                    st.warning(f"Missing file: {path.name}")
-                    continue
-                mime = (
-                    "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-                    if path.suffix.lower() == ".pptx"
-                    else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                )
-                st.download_button(
-                    label=f"Download {item.get('label', path.stem)}",
-                    data=path.read_bytes(),
-                    file_name=path.name,
-                    mime=mime,
-                    use_container_width=True,
-                    key=f"download_{module['id']}_{path.name}",
-                )
-
-        if slide_files or worksheet_files:
-            st.markdown("#### Final Build Downloads")
-            download_left, download_right = st.columns(2)
-            with download_left:
-                _render_file_downloads(slide_files, "Slides")
-            with download_right:
-                _render_file_downloads(worksheet_files, "Worksheets")
-            st.markdown("---")
-
-        # Embed slides when available
-        slide_items = _resource_items(slides, "Lecture Slides")
-        if slide_items:
-            st.markdown("#### Lecture Slides")
-            for idx, slide in enumerate(slide_items):
-                if len(slide_items) > 1:
-                    st.markdown(f"##### {slide.get('label', 'Lecture Slides')}")
-                components.html(
-                    f'<iframe src="{_embed_url(slide["url"])}" width="100%" height="640" style="border:0; background:transparent;" allowfullscreen></iframe>',
-                    height=660,
-                )
-                _render_resource_actions(slide["url"])
-                if idx < len(slide_items) - 1:
-                    st.markdown("---")
-            st.markdown("---")
-
-        # Consistent two-column layout for all modules
-        col_left, col_right = st.columns(2)
-
-        with col_left:
-            note_items = _resource_items(notes, "Guided Notes")
-            if note_items:
-                st.markdown("#### Guided Notes / Worksheets")
-                for idx, note in enumerate(note_items):
-                    if len(note_items) > 1:
-                        st.markdown(f"##### {note.get('label', 'Guided Notes')}")
-                    _render_resource_actions(note["url"], include_downloads=True)
-                    components.html(
-                        f'<iframe src="{_embed_url(note["url"])}" width="100%" height="640" style="border:0; background:transparent;" allowfullscreen></iframe>',
-                        height=660,
-                    )
-                    if idx < len(note_items) - 1:
-                        st.markdown("---")
-            else:
-                st.markdown("#### Guided Notes / Worksheets")
-                st.markdown("_No guided notes or worksheets provided._")
-
-        with col_right:
-            if models:
-                st.markdown("#### Economic Models")
-                for model in models:
-                    st.markdown(f"- [📊 {model['label']}]({model['url']})")
-
-            if labs:
-                st.markdown("#### Activities")
-                for lab in labs:
-                    st.markdown(f"- [🧪 {lab['label']}]({lab['url']})")
-
-            st.markdown("#### Independent Practice")
-            if khan:
-                for item in khan:
-                    st.markdown(f"- [📘 {item['label']}]({item['url']})")
-            else:
-                st.markdown("_No independent practice links added yet._")
-
-            if openstax_optional:
-                st.markdown("#### Read Ahead")
-                for rd in openstax_optional:
-                    st.markdown(f"- [📖 {rd['label']}]({rd['url']})")
-
-            background = materials.get("background", [])
-            if background:
-                st.markdown("#### Background Knowledge")
-                for item in background:
-                    st.markdown(f"- [{item['label']}]({item['url']})")
-
-            if extensions or videos or audio:
-                st.markdown("#### Deeper Meanings")
-                for ext in extensions:
-                    st.markdown(f"- [{ext['label']}]({ext['url']})")
-                for vid in videos:
-                    st.markdown(f"- [🎥 {vid['label']}]({vid['url']})")
-                for a in audio:
-                    st.markdown(f"- [🎧 {a['label']}]({a['url']})")
 
 def app():
     raw_open_module = st.query_params.get("open_module")
@@ -361,7 +314,7 @@ def app():
             _show_full_syllabus()
         for module in MICRO_MODULES:
             module_id = module["id"]
-            title = _module_display_title(module)
+            title = module_heading(module_id, italic_note=True)
             is_current = module_id == open_module_id
             label = f"{'Selected: ' if is_current else ''}{title}"
             if st.button(
@@ -391,9 +344,9 @@ Students engage directly with core microeconomic theory, primary economic texts,
         st.markdown("""
 Economics leans on proportional reasoning, linear relationships on a quadrant plane, and marginal thinking. We build these skills in tiers so every student has a clear path into the math economists use.
 
-**Tiered objectives (choose your lane)**
-- **Tier 1 — Math support and core definitions:** focus on core vocabulary, ratios, percents, decimals, fractions, coordinate-plane reading, slope as rise over run, and simple tables that show marginal change. This is the focus for students who may have difficulty with mathematics coming into the course.
-- **Tier 2 — General education standard:** apply proportional reasoning, linear equations, slopes, intercepts, systems of equations, midpoint/percent change formulas, and triangle/rectangle areas to demand, supply, surplus, costs, revenue, elasticity, and policy models. This is the assessed general education target.
+**Tiered objectives**
+- **Main Learning Objectives (Tier 2)** ask students to apply proportional reasoning, linear equations, slopes, intercepts, systems of equations, midpoint and percent-change formulas, and areas to economic models. These skills guide assessment.
+- **Supporting Concepts and Math (Tier 1)** cover core vocabulary, ratios, percents, decimals, fractions, coordinate-plane reading, slope as rise over run, and simple tables that show marginal change.
 - **Tier 3 — Quantitative Extension:** use advanced algebra, introductory calculus, linear algebra, coding, simulation, and data analysis to derive formulas, compare nonlinear models, automate graphing, and test sensitivity to assumptions.
 
 **Where it shows up**

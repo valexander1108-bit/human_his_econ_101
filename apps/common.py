@@ -50,6 +50,10 @@ def add_line(fig, line: Line, name, q0=0, q1=100, dash=None):
     ))
     return fig
 
-def add_point(fig, q, p, label):
-    fig.add_trace(go.Scatter(x=[q], y=[p], mode="markers+text",
-                             text=[label], textposition="top center"))
+def add_point(fig, q, p, label, *, color="#B38210", symbol="circle", position="top center"):
+    fig.add_scatter(
+        x=[q], y=[p], mode="markers+text", name=label,
+        text=[label], textposition=position, cliponaxis=False,
+        marker=dict(size=11, color=color, symbol=symbol, line=dict(width=1, color="white")),
+        hovertemplate="(%{x:,.2f}, %{y:,.2f})<extra>%{fullData.name}</extra>",
+    )

@@ -5,7 +5,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from apps.common import apply_grid
+from apps.common import add_point, apply_grid
 
 
 GREEN = "#1d511e"
@@ -65,7 +65,8 @@ def production_function_mp_app():
     st.dataframe(table, use_container_width=True, hide_index=True)
 
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=labor, y=total_product, name="Total product", line=dict(width=3, color=GREEN)))
+    fig.add_scatter(x=labor, y=total_product, name="Total product", mode="lines+markers",
+                    marker=dict(size=7), line=dict(width=3, color=GREEN))
     fig.add_trace(go.Bar(x=labor[1:], y=marginal_product[1:], name="Marginal product", marker_color=GOLD, yaxis="y2", opacity=0.65))
     fig.update_layout(yaxis=dict(title="Total product"), yaxis2=dict(title="Marginal product", overlaying="y", side="right"))
     fig.update_xaxes(title="Input units")
@@ -79,44 +80,116 @@ def production_function_mp_app():
         st.latex(r"MP=\Delta TP/\Delta L")
 
 
-def vmp_derived_demand_app():
-    st.subheader("Derived Demand and VMP Hiring Rule")
-    st.caption("Matches the Module 5 Florentine cloth merchant problem: VMP = output price x marginal product.")
-
-    output_price = st.sidebar.slider("Price per unit of output", 1.0, 30.0, 8.0, 0.5)
-    wage = st.sidebar.slider("Weekly wage", 1.0, 100.0, 24.0, 1.0)
-    mp_values = [10, 8, 6, 3, 2]
-    workers = np.arange(1, len(mp_values) + 1)
-    vmp = output_price * np.array(mp_values)
-    hire = vmp >= wage
-    optimal_workers = int(workers[hire][-1]) if hire.any() else 0
-
-    table = pd.DataFrame(
-        {
-            "Workers": workers,
-            "MP": mp_values,
-            "VMP = P x MP": np.round(vmp, 2),
-            "Wage": wage,
-            "Hire?": ["Yes" if h else "No" for h in hire],
-        }
+def mrp_derived_demand_app():
+    st.subheader("Derived Demand: MRP and VMP")
+    st.markdown(
+        "When MRP falls with each hire, a Florentine cloth merchant hires another worker when the extra weekly revenue the worker "
+        "generates is at least as large as the weekly wage. **Marginal revenue product (MRP)** is "
+        "that extra revenue. **Value of marginal product (VMP)** values the worker's extra output at "
+        "its selling price. A worker whose MRP equals the wage leaves profit unchanged."
     )
-    st.dataframe(table, use_container_width=True, hide_index=True)
+
+    market = st.sidebar.radio("Output market", ("Price taking", "Market power"), key="derived_demand_market")
+    market_power = market == "Market power"
+    starting_price = st.sidebar.slider(
+        "Starting output price", 1.0, 30.0, 8.0, 0.5, key="derived_demand_price",
+        help="The price-taking firm sells at this price. For a firm with market power, this is the demand curve's price intercept.",
+    )
+    wage = st.sidebar.slider("Weekly wage", 1.0, 100.0, 24.0, 1.0, key="derived_demand_wage")
+    price_drop = st.sidebar.slider(
+        "Price drop at full output (%)", 5, 80, 30, 5, disabled=not market_power,
+        key="derived_demand_price_drop",
+        help="With market power, the selling price falls linearly as output rises. Full output is what five workers produce.",
+    )
+
+    mp_heading = "Extra output (MP)"
+    workers = np.arange(1, 6)
+    with st.expander("Worker table and inputs", expanded=True):
+        st.caption("Edit the extra output produced by each worker. The graph uses the same worker numbers as the table.")
+        inputs = st.data_editor(
+            pd.DataFrame({"Worker added": workers, mp_heading: [10.0, 8.0, 6.0, 3.0, 2.0]}),
+            key="mrp_worker_schedule", hide_index=True, use_container_width=True,
+            disabled=["Worker added"],
+            column_config={mp_heading: st.column_config.NumberColumn(min_value=0.0, required=True)},
+        )
+    if inputs[mp_heading].isna().any():
+        st.info("Enter extra output for each worker. Use zero when a worker adds no output.")
+        return
+    mp_values = inputs[mp_heading].to_numpy()
+    output = np.r_[0, np.cumsum(mp_values)]
+    demand_slope = starting_price * (price_drop / 100) / output[-1] if market_power and output[-1] else 0.0
+    prices = starting_price - demand_slope * output
+    revenue = prices * output
+    mrp = np.diff(revenue)
+    vmp = prices[1:] * mp_values
+    net_gain = mrp - wage
+    profits = revenue - wage * np.r_[0, workers]
+    optimal_workers = int(np.flatnonzero(np.isclose(profits, profits.max(), atol=1e-10, rtol=0))[-1])
+    hire = workers <= optimal_workers
+    if np.any(np.diff(mrp) > 1e-10):
+        st.caption("With this schedule, MRP can rise across hires. The model compares revenue minus total wages at every workforce size.")
+
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Workers hired", optimal_workers)
+    c2.metric("Weekly wage (florins)", f"{wage:.2f}")
+    next_mrp = f"{mrp[optimal_workers]:.2f}" if optimal_workers < len(workers) else "—"
+    c3.metric("Next worker’s MRP (florins)", next_mrp)
+
+    if market_power:
+        st.markdown(
+            "**VMP** values the worker's extra units at the new output price. **MRP** also accounts "
+            "for the revenue lost when the merchant lowers the price on units they were already selling."
+        )
+    else:
+        st.markdown(
+            "At a fixed output price, each extra unit earns the same price, so **MRP = VMP**. "
+            "Switch to **Market power** to see how a lower selling price changes the hiring decision."
+        )
 
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=workers, y=vmp, name="VMP / labor demand", mode="lines+markers", line=dict(width=3, color=GREEN)))
-    fig.add_trace(go.Scatter(x=workers, y=np.full_like(workers, wage, dtype=float), name="Wage", line=dict(width=3, color=GOLD, dash="dash")))
-    fig.update_xaxes(title="Workers")
+    fig.add_scatter(x=workers, y=vmp, name="VMP", mode="lines+markers",
+                    marker=dict(size=13, symbol="circle-open", line=dict(width=2)),
+                    line=dict(width=2, color=BLUE, dash="dash"),
+                    hovertemplate="Worker %{x}<br>VMP = %{y:.2f}<extra></extra>")
+    fig.add_scatter(x=workers, y=mrp, name="MRP · labor demand", mode="lines+markers",
+                    marker=dict(size=8), line=dict(width=3, color=GREEN),
+                    hovertemplate="Worker %{x}<br>MRP = %{y:.2f}<extra></extra>")
+    fig.add_scatter(x=workers, y=np.full(len(workers), wage), name="Wage", mode="lines",
+                    line=dict(width=3, color=GOLD, dash="dot"))
+    fig.update_xaxes(title="Worker added", tickvals=workers)
     fig.update_yaxes(title="Florins per week")
     st.plotly_chart(styled(fig), use_container_width=True, key="vmp_derived_demand")
 
-    c1, c2 = st.columns(2)
-    c1.metric("Optimal workers", optimal_workers)
-    c2.metric("Rule", "Hire while VMP >= W")
+    table = pd.DataFrame(
+        {
+            "Worker added": workers,
+            "MRP (change in revenue)": mrp,
+            "MRP less wage": net_gain,
+            "Hire?": np.where(hire, "Yes", "No"),
+            "VMP": vmp,
+            mp_heading: mp_values,
+            "Total output": output[1:],
+            "Output price": prices[1:],
+            "Total revenue": revenue[1:],
+        }
+    )
+    st.dataframe(table.round(2), use_container_width=True, hide_index=True)
+
     if st.toggle("Full analysis", value=False, key="vmp_derived_demand_analysis"):
         st.markdown(
-            "Factor demand is derived from product demand. The firm hires another worker only when the dollar value of that worker's extra output is at least as large as the wage."
+            "Labor demand is derived from the revenue the firm earns by selling workers' output. For one "
+            "additional worker, use the change in total revenue. Multiplying marginal product by the average "
+            "marginal revenue over those extra units gives the same result."
         )
-        st.latex(r"VMP=P_{output}\times MP,\qquad hire\ while\ VMP\ge W")
+        st.latex(r"MRP=\Delta TR=\overline{MR}\times MP,\qquad VMP=P_{\mathrm{after}}\times MP")
+        worker = 4
+        price_loss = (prices[worker - 1] - prices[worker]) * output[worker - 1]
+        st.markdown(
+            f"**Fourth worker.** The extra cloth is worth {vmp[worker - 1]:.2f} florins at the new price. "
+            f"The price change on cloth already sold costs {price_loss:.2f} florins, giving an MRP of "
+            f"{mrp[worker - 1]:.2f}. After the {wage:.2f}-florin wage, this worker changes weekly profit by "
+            f"{net_gain[worker - 1]:+.2f} florins."
+        )
 
 
 def lorenz_gini_app():
@@ -147,7 +220,9 @@ def lorenz_gini_app():
 
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=cumulative_population, y=cumulative_population, name="Perfect equality", line=dict(width=2, dash="dash", color=SAGE)))
-    fig.add_trace(go.Scatter(x=cumulative_population, y=cumulative_income, name="Lorenz curve", fill="tonexty", line=dict(width=3, color=RED)))
+    fig.add_scatter(x=cumulative_population, y=cumulative_income, name="Lorenz curve", mode="lines+markers",
+                    fill="tonexty", marker=dict(size=8), line=dict(width=3, color=RED),
+                    hovertemplate="Bottom %{x:.0%} of households<br>%{y:.1%} of income<extra></extra>")
     fig.update_xaxes(title="Cumulative population share", tickformat=".0%")
     fig.update_yaxes(title="Cumulative income share", tickformat=".0%")
     st.plotly_chart(styled(fig), use_container_width=True, key="lorenz_gini")
@@ -292,30 +367,110 @@ def cost_production_app():
     vc_slope = st.sidebar.slider("Rising VC slope", 0.0, 3.0, 0.55, 0.05)
     vc_curve = st.sidebar.slider("Capacity pressure", 0.000, 0.080, 0.010, 0.002)
     price = st.sidebar.slider("Market price / MR", 1.0, 200.0, 65.0, 1.0)
-    q = np.linspace(1, 100, 300)
-    vc, tc, afc, avc, atc, mc = cost_values(q, fc, vc_base, vc_slope, vc_curve)
-    tr = price * q
-    mr = np.full_like(q, price)
-    atr = tr / q
 
-    tab1, tab2 = st.tabs(["Totals", "Average and marginal"])
-    with tab1:
-        fig = go.Figure()
-        for y, name, color in [(tr, "TR", GREEN), (tc, "TC", RED), (np.full_like(q, fc), "FC", BROWN), (vc, "VC", BLUE)]:
-            fig.add_trace(go.Scatter(x=q, y=y, name=name, line=dict(width=3, color=color)))
-        fig.update_xaxes(title="Output Q")
-        fig.update_yaxes(title="Dollars")
-        st.plotly_chart(styled(fig), use_container_width=True, key="cost_totals")
-    with tab2:
-        fig = go.Figure()
-        for y, name, color in [(afc, "AFC", BROWN), (avc, "AVC", BLUE), (atc, "ATC", RED), (atr, "ATR", SAGE), (mr, "MR", GOLD), (mc, "MC as supply", GREEN)]:
-            fig.add_trace(go.Scatter(x=q, y=y, name=name, line=dict(width=3, color=color)))
-        fig.update_xaxes(title="Output Q")
-        fig.update_yaxes(title="Dollars per unit")
-        st.plotly_chart(styled(fig), use_container_width=True, key="cost_rates")
+    with st.expander("Cost table and inputs", expanded=True):
+        st.caption(
+            "Enter output levels. Leave variable cost blank to use the cost formula, or enter your own "
+            "variable cost to build a schedule. Fixed cost and market price come from the sidebar."
+        )
+        vc_input = "Enter VC (optional)"
+        seed = pd.DataFrame({"Q": [0.0, 10.0, 20.0, 40.0, 60.0, 80.0, 100.0], vc_input: np.nan})
+        inputs = st.data_editor(
+            seed, key="cost_schedule", num_rows="dynamic", hide_index=True, use_container_width=True,
+            column_config={
+                "Q": st.column_config.NumberColumn("Output (Q)", min_value=0.0, required=True),
+                vc_input: st.column_config.NumberColumn("Enter variable cost (optional)", min_value=0.0),
+            },
+        )
+        inputs = inputs.dropna(subset=["Q"]).sort_values("Q")
+        if inputs.empty:
+            st.info("Enter an output level to calculate the schedule.")
+            return
+        if inputs["Q"].duplicated().any():
+            st.warning("Use each output level once so marginal cost has a unique value.")
+            return
+
+        row_q = inputs["Q"].to_numpy()
+        vc, tc, _, _, _, mc = cost_values(row_q, fc, vc_base, vc_slope, vc_curve)
+        custom_costs = inputs[vc_input].notna().to_numpy()
+        if np.any(custom_costs & (row_q == 0)):
+            st.info("Variable cost is zero at zero output. Enter fixed costs in the sidebar.")
+        custom_costs &= row_q > 0
+        if custom_costs.any():
+            vc = np.where(custom_costs, inputs[vc_input].to_numpy(), vc)
+            tc = fc + vc
+            dq = np.diff(row_q, prepend=0)
+            dvc = np.diff(vc, prepend=0)
+            mc = np.divide(dvc, dq, out=np.full(row_q.shape, np.nan), where=dq > 0)
+            st.caption("With entered costs, MC is the change in cost per extra unit since the previous output level.")
+            if (dvc < 0).any():
+                st.info("At least one entered interval has falling variable cost and therefore negative marginal cost.")
+
+        positive_q = np.where(row_q > 0, row_q, np.nan)
+        rows = pd.DataFrame({
+            "Point": [str(i) for i in range(1, len(row_q) + 1)],
+            "Q": row_q, "FC": fc, "VC": vc, "TC": tc, "TR": price * row_q,
+            "AFC": fc / positive_q, "AVC": vc / positive_q, "ATC": tc / positive_q,
+            "ATR": np.where(row_q > 0, price, np.nan), "MR": price, "MC": mc,
+        })
+        st.dataframe(rows.round(3), hide_index=True, use_container_width=True)
+        if (row_q == 0).any():
+            st.caption("Average values are undefined at zero output.")
+
+    if custom_costs.any():
+        curves = rows
+    else:
+        first_positive_q = row_q[row_q > 0]
+        curve_start = min(1.0, first_positive_q[0]) if first_positive_q.size else 1.0
+        smooth_q = np.r_[0, np.linspace(curve_start, max(100, row_q[-1]), 399)]
+        smooth_vc, smooth_tc, _, _, _, smooth_mc = cost_values(smooth_q, fc, vc_base, vc_slope, vc_curve)
+        positive_q = np.where(smooth_q > 0, smooth_q, np.nan)
+        curves = pd.DataFrame({
+            "Q": smooth_q, "FC": fc, "VC": smooth_vc, "TC": smooth_tc, "TR": price * smooth_q,
+            "AFC": fc / positive_q, "AVC": smooth_vc / positive_q, "ATC": smooth_tc / positive_q,
+            "ATR": np.where(smooth_q > 0, price, np.nan), "MR": price, "MC": smooth_mc,
+        })
+
+    totals, rates = st.tabs(["Totals", "Average and marginal"])
+    chart_groups = (
+        (totals, "cost_totals", "Dollars", (("TR", GREEN), ("TC", RED), ("FC", BROWN), ("VC", BLUE))),
+        (rates, "cost_rates", "Dollars per unit", (("MC", GREEN), ("ATC", RED), ("AVC", BLUE),
+                                                 ("AFC", BROWN), ("ATR", SAGE), ("MR", GOLD))),
+    )
+    for tab, key, axis_title, series in chart_groups:
+        with tab:
+            fig = go.Figure()
+            for name, color in series:
+                fig.add_scatter(x=curves["Q"], y=curves[name], mode="lines", name=name, legendgroup=name,
+                                line=dict(color=color, width=2, dash="dot" if name == "MR" else "solid"),
+                                hoverinfo="skip")
+                values = rows.dropna(subset=[name])
+                label_points = name in ("TC", "MC")
+                fig.add_scatter(
+                    x=values["Q"], y=values[name], mode="markers+text" if label_points else "markers",
+                    text=values["Point"] if label_points else None, textposition="top center",
+                    name=name, legendgroup=name,
+                    showlegend=False, customdata=values["Point"],
+                    marker=dict(color=color, size=10 if name == "MR" else 7,
+                                symbol="circle-open" if name == "MR" else "circle"),
+                    hovertemplate="Point %{customdata} · Q = %{x:,.3f}<br>" + name + " = %{y:,.3f}<extra></extra>",
+                )
+            fig.update_xaxes(title="Output Q")
+            fig.update_yaxes(title=axis_title)
+            fig.update_layout(hovermode="x")
+            st.plotly_chart(styled(fig), use_container_width=True, key=key)
     if st.toggle("Full analysis", value=False, key="cost_analysis"):
-        st.markdown("Average rates divide a total by output: AFC, AVC, and ATC. Marginal rates measure the extra amount from one more unit: MR and MC. In perfect competition, the firm's supply curve is the MC curve above minimum AVC.")
+        st.markdown(
+            "Average rates divide a total by output. Marginal rates measure the change in cost or "
+            "revenue per extra unit. In perfect competition, the firm's supply curve is the portion "
+            "of MC above minimum AVC."
+        )
         st.latex(r"ATC=TC/Q,\quad AVC=VC/Q,\quad AFC=FC/Q,\quad MC=\Delta TC/\Delta Q")
+
+
+def competitive_output(price):
+    # With this cost function, MC = 8 + 1.10Q + 0.03Q² and AVC rises from 8.
+    return (math.sqrt(1.10**2 + 0.12 * (price - 8)) - 1.10) / 0.06 if price > 8 else 0.0
 
 
 def pc_profit_app():
@@ -338,7 +493,7 @@ def pc_profit_app():
             fig.add_trace(go.Scatter(x=[q_star], y=[atc_at_q], mode="markers+text", name="ATC at Q*", text=["ATC"], textposition="bottom center", marker=dict(size=11, color=RED)))
         if avc_at_q:
             fig.add_trace(go.Scatter(x=[q_star], y=[avc_at_q], mode="markers+text", name="AVC at Q*", text=["AVC"], textposition="bottom center", marker=dict(size=11, color=BLUE)))
-        fig.add_trace(go.Scatter(x=[q_star], y=[mc_star], mode="markers+text", name="MR = MC", text=["MR=MC"], textposition="top center", marker=dict(size=12, color=POINT)))
+        add_point(fig, q_star, mc_star, "Closest scheduled MC")
         fig.update_xaxes(title="Output Q")
         fig.update_yaxes(title="Dollars per unit")
         st.plotly_chart(styled(fig), use_container_width=True, key="pc_profit_schedule")
@@ -353,21 +508,23 @@ def pc_profit_app():
     price = st.sidebar.slider("Market price", 1.0, 200.0, float(params.get("price", 70.0)), 1.0, key="pc_p")
     q = np.linspace(1, 100, 500)
     vc, tc, afc, avc, atc, mc = cost_values(q, fc, 8.0, 0.55, 0.010)
-    q_star = q[np.argmin(np.abs(mc - price))]
-    atc_star = np.interp(q_star, q, atc)
-    profit = (price - atc_star) * q_star
+    q_star = competitive_output(price)
+    _, tc_star, _, _, atc_star, _ = cost_values(q_star, fc, 8.0, 0.55, 0.010)
+    profit = price * q_star - tc_star
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=q, y=mc, name="MC", line=dict(width=3, color=GREEN)))
+    fig.add_trace(go.Scatter(x=np.r_[0, q], y=np.r_[8.0, mc], name="MC", line=dict(width=3, color=GREEN)))
     fig.add_trace(go.Scatter(x=q, y=atc, name="ATC", line=dict(width=3, color=RED)))
-    fig.add_trace(go.Scatter(x=q, y=np.full_like(q, price), name="MR = P", line=dict(width=3, color=GOLD)))
-    fig.add_trace(go.Scatter(x=[q_star], y=[price], mode="markers+text", name="MR = MC", text=["MR=MC"], textposition="top center", marker=dict(size=12, color=POINT)))
+    fig.add_trace(go.Scatter(x=[0, q[-1]], y=[price, price], name="MR = P", line=dict(width=3, color=GOLD)))
+    add_point(fig, q_star, price, "MR = MC" if q_star > 0 else "Shutdown")
+    if q_star > 0:
+        add_point(fig, q_star, atc_star, "ATC at Q*", color=RED, symbol="square-open", position="bottom center")
     fig.update_xaxes(title="Output Q")
     fig.update_yaxes(title="Dollars per unit")
     st.plotly_chart(styled(fig), use_container_width=True, key="pc_profit")
     c1, c2, c3 = st.columns(3)
     c1.metric("Profit-max Q", f"{q_star:.2f}")
     c2.metric("Profit", f"{profit:.2f}")
-    c3.metric("ATC at Q*", f"{atc_star:.2f}")
+    c3.metric("ATC at Q*", f"{atc_star:.2f}" if q_star > 0 else "—")
     if st.toggle("Full analysis", value=False, key="pc_analysis"):
         st.markdown("A perfectly competitive firm takes price as given, so price equals marginal revenue. The profit-maximizing rule is produce the quantity where MR = MC, provided price is high enough to avoid shutdown.")
 
@@ -377,18 +534,22 @@ def shutdown_app():
     price = st.sidebar.slider("Market price", 1.0, 120.0, 35.0, 1.0, key="sd_p")
     q = np.linspace(1, 100, 500)
     vc, tc, afc, avc, atc, mc = cost_values(q, 120.0, 8.0, 0.55, 0.010)
-    min_avc = float(avc.min())
-    produce = price >= min_avc
-    q_star = q[np.argmin(np.abs(mc - price))] if produce else 0
+    min_avc = 8.0
+    q_star = competitive_output(price)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=q, y=avc, name="AVC", line=dict(width=3, color=BLUE)))
+    fig.add_trace(go.Scatter(x=np.r_[0, q], y=np.r_[min_avc, avc], name="AVC", line=dict(width=3, color=BLUE)))
     fig.add_trace(go.Scatter(x=q, y=atc, name="ATC", line=dict(width=3, color=RED)))
-    fig.add_trace(go.Scatter(x=q, y=mc, name="MC", line=dict(width=3, color=GREEN)))
-    fig.add_trace(go.Scatter(x=q, y=np.full_like(q, price), name="P = MR", line=dict(width=3, color=GOLD)))
+    fig.add_trace(go.Scatter(x=np.r_[0, q], y=np.r_[min_avc, mc], name="MC", line=dict(width=3, color=GREEN)))
+    fig.add_trace(go.Scatter(x=[0, q[-1]], y=[price, price], name="P = MR", line=dict(width=3, color=GOLD)))
+    add_point(fig, 0, min_avc, "Shutdown threshold", color=BLUE, symbol="circle-open")
+    if price != min_avc:
+        add_point(fig, q_star, price, "MR = MC" if q_star > 0 else "Shutdown", symbol="diamond",
+                  position="bottom center" if q_star == 0 else "top center")
     fig.update_xaxes(title="Output Q")
     fig.update_yaxes(title="Dollars per unit")
     st.plotly_chart(styled(fig), use_container_width=True, key="shutdown")
-    st.metric("Decision", "Produce" if produce else "Shut down", f"min AVC = {min_avc:.2f}")
+    decision = "Produce" if q_star > 0 else "Shut down (threshold)" if price == min_avc else "Shut down"
+    st.metric("Decision", decision, f"min AVC = {min_avc:.2f}")
     st.metric("Output", f"{q_star:.2f}")
     if st.toggle("Full analysis", value=False, key="shutdown_analysis"):
         st.markdown("In the short run, fixed costs are sunk. The firm produces if price covers average variable cost. If price is below minimum AVC, every unit adds to losses beyond fixed cost, so the firm shuts down.")
@@ -408,6 +569,10 @@ def long_run_exit_app():
     fig.add_trace(go.Scatter(x=firm_counts, y=prices, name="Market price as firms enter", line=dict(width=3, color=GREEN)))
     fig.add_trace(go.Scatter(x=firm_counts, y=np.full_like(firm_counts, min_atc), name="min ATC", line=dict(width=3, color=RED)))
     fig.add_trace(go.Scatter(x=[firms], y=[price], mode="markers+text", text=[entry_exit], textposition="top center", marker=dict(size=12, color=POINT), name="Current"))
+    zero_profit_firms = (demand / min_atc) ** 2
+    if 1 <= zero_profit_firms <= firm_counts[-1]:
+        add_point(fig, zero_profit_firms, min_atc, "Zero-profit benchmark", color=RED, symbol="diamond-open",
+                  position="bottom center")
     fig.update_xaxes(title="Number of firms")
     fig.update_yaxes(title="Price")
     st.plotly_chart(styled(fig), use_container_width=True, key="long_run")
@@ -443,25 +608,29 @@ def imperfect_competition_app():
     mc_base = st.sidebar.slider("MC intercept", 0.0, 80.0, 20.0, 1.0)
     mc_slope = st.sidebar.slider("MC slope", 0.0, 2.0, 0.45, 0.05)
     fixed = st.sidebar.slider("Fixed cost", 0.0, 600.0, 180.0, 10.0)
-    q = np.linspace(1, min(120, a / b), 500)
+    q_star = max(0.0, (a - mc_base) / (2 * b + mc_slope))
+    q = np.linspace(0, min(a / b, max(120, q_star * 1.1)), 500)
     demand = a - b * q
     mr = a - 2 * b * q
     mc = mc_base + mc_slope * q
-    atc = fixed / q + mc_base + 0.5 * mc_slope * q
-    q_star = q[np.argmin(np.abs(mr - mc))]
+    atc = fixed / np.where(q > 0, q, np.nan) + mc_base + 0.5 * mc_slope * q
     p_star = a - b * q_star
-    atc_star = np.interp(q_star, q, atc)
-    profit = (p_star - atc_star) * q_star
+    profit = (p_star - mc_base) * q_star - 0.5 * mc_slope * q_star**2 - fixed
     if market == "Monopolistic competition":
         profit *= st.sidebar.slider("Product differentiation power", 0.0, 1.0, 0.55, 0.05)
     fig = go.Figure()
     for y, name, color in [(demand, "Demand", GREEN), (mr, "MR", GOLD), (mc, "MC", RED), (atc, "ATC", BLUE)]:
         fig.add_trace(go.Scatter(x=q, y=y, name=name, line=dict(width=3, color=color)))
-    fig.add_trace(go.Scatter(x=[q_star], y=[p_star], mode="markers+text", text=["Profit max"], textposition="top center", marker=dict(size=12, color=POINT), name="Choice"))
+    if q_star > 0:
+        add_point(fig, q_star, p_star, "Price on demand", symbol="diamond")
+        add_point(fig, q_star, mc_base + mc_slope * q_star, "MR = MC", color=BLUE, position="bottom center")
+        fig.add_vline(x=q_star, line=dict(dash="dot", width=1, color=POINT))
+    else:
+        add_point(fig, 0, a, "No production")
     fig.update_xaxes(title="Output Q")
-    fig.update_yaxes(title="Price / cost")
+    fig.update_yaxes(title="Price / cost", range=[min(0, mr[-1]) * 1.05, max(a, mc[-1]) * 1.10])
     st.plotly_chart(styled(fig), use_container_width=True, key="imperfect")
-    st.metric("Profit-max rule", "MR = MC")
+    st.metric("Profit-max rule", "MR = MC" if q_star > 0 else "Produce zero")
     st.metric("Estimated profit", f"{profit:.2f}")
     if st.toggle("Full analysis", value=False, key="imperfect_analysis"):
         st.markdown("Imperfect competitors face downward-sloping demand, so marginal revenue lies below demand. They choose Q where MR = MC, then charge the highest price consumers will pay on the demand curve.")
@@ -578,12 +747,12 @@ def types_goods_app():
         good = "Public good"
     fig = go.Figure()
     fig.add_shape(type="rect", x0=0, x1=.5, y0=0, y1=.5, fillcolor="rgba(51,101,138,.18)", line=dict(width=0))
-    fig.add_shape(type="rect", x0=.5, x1=1, y0=0, y1=.5, fillcolor="rgba(108,122,97,.18)", line=dict(width=0))
-    fig.add_shape(type="rect", x0=0, x1=.5, y0=.5, y1=1, fillcolor="rgba(196,154,108,.18)", line=dict(width=0))
+    fig.add_shape(type="rect", x0=.5, x1=1, y0=0, y1=.5, fillcolor="rgba(196,154,108,.18)", line=dict(width=0))
+    fig.add_shape(type="rect", x0=0, x1=.5, y0=.5, y1=1, fillcolor="rgba(108,122,97,.18)", line=dict(width=0))
     fig.add_shape(type="rect", x0=.5, x1=1, y0=.5, y1=1, fillcolor="rgba(178,63,53,.18)", line=dict(width=0))
-    fig.add_trace(go.Scatter(x=[excludability], y=[rivalry], mode="markers+text", text=[good], textposition="top center", marker=dict(size=14, color=POINT), name="Good"))
-    fig.update_xaxes(title="Excludability", range=[0, 1])
-    fig.update_yaxes(title="Rivalry", range=[0, 1])
+    fig.add_trace(go.Scatter(x=[rivalry], y=[excludability], mode="markers+text", text=[good], textposition="top center", marker=dict(size=14, color=POINT), name="Good"))
+    fig.update_xaxes(title="Rivalry", range=[0, 1])
+    fig.update_yaxes(title="Excludability", range=[0, 1])
     st.plotly_chart(styled(fig), use_container_width=True, key="goods")
     st.metric("Classification", good)
     if st.toggle("Full analysis", value=False, key="goods_analysis"):
@@ -696,25 +865,25 @@ def climate_distributional_injustice_app():
 
 def labor_leisure_app():
     st.subheader("Labor-Leisure Choice")
-    hours = np.linspace(0, 16, 250)
     wage = st.sidebar.slider("Wage", 1.0, 80.0, 18.0, 1.0)
     nonlabor_income = st.sidebar.slider("Non-labor income", 0.0, 300.0, 40.0, 5.0)
     preference_leisure = st.sidebar.slider("Preference for leisure", 0.10, 0.90, 0.45, 0.05)
     total_time = st.sidebar.slider("Available hours", 8.0, 24.0, 16.0, 1.0)
-    leisure = total_time - hours
+    leisure = float(np.clip(preference_leisure * (total_time + nonlabor_income / wage), 0, total_time))
+    hours = total_time - leisure
     consumption = nonlabor_income + wage * hours
-    utility = (np.maximum(leisure, 0.01) ** preference_leisure) * (consumption ** (1 - preference_leisure))
-    i = int(np.argmax(utility))
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=leisure, y=consumption, name="Feasible frontier", line=dict(width=3, color=GREEN)))
-    fig.add_trace(go.Scatter(x=[leisure[i]], y=[consumption[i]], mode="markers+text", text=["Choice"], textposition="top center", marker=dict(size=12, color=POINT), name="Best bundle"))
+    fig.add_scatter(x=[0, total_time], y=[nonlabor_income + wage * total_time, nonlabor_income],
+                    name="Feasible frontier", mode="lines+markers", line=dict(width=3, color=GREEN),
+                    marker=dict(size=8, symbol="square-open"))
+    add_point(fig, leisure, consumption, "Best bundle")
     fig.update_xaxes(title="Leisure hours")
     fig.update_yaxes(title="Consumption")
     st.plotly_chart(styled(fig), use_container_width=True, key="labor_leisure")
     c1, c2, c3 = st.columns(3)
-    c1.metric("Work hours", f"{hours[i]:.1f}")
-    c2.metric("Leisure hours", f"{leisure[i]:.1f}")
-    c3.metric("Consumption", f"{consumption[i]:.2f}")
+    c1.metric("Work hours", f"{hours:.1f}")
+    c2.metric("Leisure hours", f"{leisure:.1f}")
+    c3.metric("Consumption", f"{consumption:.2f}")
     if st.toggle("Full analysis", value=False, key="labor_leisure_analysis"):
         st.markdown("The wage is the opportunity cost of leisure. A higher wage rotates the feasible frontier and creates both substitution and income effects.")
 

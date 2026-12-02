@@ -1,6 +1,6 @@
 import streamlit as st
 
-from apps.common import line_y
+from apps.common import add_point
 from apps.market_common import (
     add_dwl,
     add_guides,
@@ -16,7 +16,7 @@ from apps.market_common import (
 
 
 def app():
-    st.subheader("Government Intervention: Price Floor")
+    st.subheader("Price Floor")
     params = st.session_state.get("selected_model_params", {})
     if params.get("worksheet_note"):
         st.info(params["worksheet_note"])
@@ -49,8 +49,8 @@ def app():
     if binding:
         fig.add_shape(type="line", x0=qd, y0=0, x1=qd, y1=floor_price, line=dict(dash="dot", width=1))
         fig.add_shape(type="line", x0=qs, y0=0, x1=qs, y1=floor_price, line=dict(dash="dot", width=1))
-        fig.add_annotation(x=qd, y=floor_price, text=f"Qd={qd:.1f}", showarrow=False, yshift=16)
-        fig.add_annotation(x=qs, y=floor_price, text=f"Qs={qs:.1f}", showarrow=False, yshift=16)
+        add_point(fig, qd, floor_price, f"Qd = {qd:.1f}", color="#33658A", symbol="diamond")
+        add_point(fig, qs, floor_price, f"Qs = {qs:.1f}", color="#A4432C", symbol="square")
 
     st.plotly_chart(fig, use_container_width=True, key="price_floor_chart")
 

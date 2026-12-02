@@ -1,6 +1,9 @@
 import copy
+import math
+
 import streamlit as st
 import plotly.graph_objects as go
+from apps.bundle_schedule import add_bundle_points, bundle_schedule
 from apps.common import apply_grid
 
 # ---------- helpers ----------
@@ -122,6 +125,18 @@ def app(scenario=None, **params):
         bl_xi, bl_yi = intercepts(bl["M"], bl["px"], bl["py"])
         bl_slope = slope(bl["px"], bl["py"])
 
+    def classify(x, y):
+        spending = cur["px"] * x + cur["py"] * y
+        if math.isclose(spending, cur["M"], rel_tol=1e-9):
+            return "On the budget line"
+        return "Affordable" if spending < cur["M"] else "Unaffordable"
+
+    bundles = bundle_schedule(
+        [(base_M / base_px * fraction, None) for fraction in (0, 0.25, 0.5, 0.75, 1)],
+        lambda x: (cur["M"] - cur["px"] * x) / cur["py"], classify,
+        key="budget_bundles", x_label=x_label, y_label=y_label,
+    )
+
     # ---- Build plot ----
     fig = go.Figure()
 
@@ -144,9 +159,9 @@ def app(scenario=None, **params):
         hovertemplate="x: %{x:.2f}<br>y: %{y:.2f}<extra>Current</extra>"
     ))
 
-    # Dynamic axes so both lines fit nicely
-    x_max_auto = max(xmax, cur_xi, bl_xi or 0)
-    y_max_auto = max(ymax, cur_yi, bl_yi or 0)
+    add_bundle_points(fig, bundles)
+    x_max_auto = max(xmax, cur_xi, bl_xi or 0, *bundles.iloc[:, 1]) * 1.05
+    y_max_auto = max(ymax, cur_yi, bl_yi or 0, *bundles.iloc[:, 2]) * 1.05
 
     fig.update_xaxes(range=[0, x_max_auto], title=f"{x_label} (units)")
     fig.update_yaxes(range=[0, y_max_auto], title=f"{y_label} (units)")

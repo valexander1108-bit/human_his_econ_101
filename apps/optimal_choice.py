@@ -26,7 +26,8 @@ def app():
     visible = y_indiff <= ymax
 
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=[0, x_int], y=[y_int, 0], mode="lines", name="Budget line", line=dict(width=3, color="#6C7A61")))
+    fig.add_scatter(x=[0, x_int], y=[y_int, 0], mode="lines+markers", name="Budget line",
+                    marker=dict(size=8, symbol="square"), cliponaxis=False, line=dict(width=3, color="#6C7A61"))
     fig.add_trace(go.Scatter(x=x_vals[visible], y=y_indiff[visible], mode="lines", name="Best affordable indifference curve", line=dict(width=3, color="#1d511e")))
     fig.add_trace(go.Scatter(x=[x_star], y=[y_star], mode="markers+text", name="Optimum", text=["Optimum"], textposition="top center", marker=dict(size=12, color="#B38210")))
     fig.update_xaxes(range=[0, xmax], title="Good X")

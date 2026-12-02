@@ -3,6 +3,8 @@ import sys
 
 import streamlit as st
 
+from data.module_titles import MODULE_LABELS
+
 # Guard against partially-initialized pandas (can break Plotly template validation)
 try:
     import pandas as pd  # noqa: F401
@@ -52,85 +54,65 @@ pio.templates.default = "ecn101"
 
 # ---------- Catalog (match course syllabus modules) ----------
 MODULES = {
-    "Module 1 — Economic Thought & Modeling": [
+    MODULE_LABELS[1]: [
         "Budget Constraint",
         "PPC",
         "Comparative Advantage",
     ],
-    "Module 2 — ASYNC — Choice": [
-        "Production Function and Marginal Product",
+    MODULE_LABELS[2]: [
         "Labor-Leisure Choice",
         "Utility",
         "Optimal Choice",
         "Intertemporal Choice",
     ],
-    "Module 3 — Supply and Demand": [
+    MODULE_LABELS[3]: [
         "Demand (schedule → line)",
         "Supply (schedule → line)",
         "Market Model (Supply & Demand)",
         "Single Shifts",
         "Double Shifts",
     ],
-    "Module 4 — Market Analysis: Elasticity & Efficiency": [
-        "Price Elasticity of Demand",
-        "Elasticity and Total Revenue",
-        "Price Elasticity of Supply",
-        "Surplus",
-        "Government Intervention: Price Floor",
-        "Government Intervention: Price Ceiling",
-        "Deadweight Loss",
-        "Tax Incidence",
+    MODULE_LABELS[4]: [
+        "Price Elasticity",
+        "Demand Elasticity and Total Revenue",
+        "Surplus and Deadweight Loss",
+        "Price Floor",
+        "Price Ceiling",
+        "World Trade Price and Tariffs",
     ],
-    "Module 5 — Factor Markets": [
-        "Derived Demand and VMP",
-        "Land + Rent",
+    MODULE_LABELS[5]: [
+        "Capital + Interest",
         "Labor + Wage",
         "Labor Market Policy",
-        "Capital + Interest",
+        "Production Function and Marginal Product",
+        "Derived Demand: MRP and VMP",
     ],
-    "Module 6 — BRIDGE — Markets, History & Global Economy": [
-        "Malthusian Trap and Demographic Transition",
-        "Three Engines and the Great Divergence",
-        "Poverty, GDP, and the Kuznets Curve",
-        "Climate Externality and the Atmosphere Commons",
+    MODULE_LABELS[6]: [
+        "Global GDP over Time",
+        "Atmospheric CO₂ Hockey Stick",
+        "Global Income Inequality Within and Between Countries",
     ],
-    "Module 7 — ASYNC — Structural Inequality: Core + Game Theory Preview": [
-        "Structural Inequality Model",
+    MODULE_LABELS[7]: [
         "Lorenz Curve and Gini Coefficient",
-        "Credit Exclusion and Labor Power",
-        "Game Theory Preview",
     ],
-    "Module 8 — Structural Inequality: Extensions": [
-        "Technology, AI Bias, and Climate Inequality",
-        "Climate as Distributional Injustice",
-        "AI Bias and Algorithmic Fairness",
-    ],
-    "Module 9 — Firms & Cost of Production": [
+    MODULE_LABELS[8]: [],
+    MODULE_LABELS[9]: [
         "Economic vs Accounting Profit",
         "Cost of Production",
         "Economies of Scale",
     ],
-    "Module 10 — Profit Maximization": [
+    MODULE_LABELS[10]: [
         "Perfect Competition: Profit Maximization",
         "Perfect Competition: Shutdown Point",
         "Long-Run Equilibrium and Firm Exit",
         "Monopoly and Monopolistic Competition",
-        "Price Discrimination",
     ],
-    "Module 11 — Imperfect Competition & Game Theory": [
-        "Monopolistic Competition and Oligopoly",
-        "Game Theory",
-        "Antitrust HHI and Merger Analysis",
-        "Competition, Information, and Fairness",
-    ],
-    "Module 12 — Policy, Paradox & Human Perspectives": [
+    MODULE_LABELS[11]: [],
+    MODULE_LABELS[12]: [
         "Types of Goods",
-        "Public Goods and Common Resources",
         "Externalities and Pigouvian Policy",
         "Tax Incidence",
-        "Game Theory",
-        "Behavioral Policy",
-        "GDP and Wellbeing Limits",
+        "Catto Policy Lab",
     ],
 }
 ALL_PAGES = [p for arr in MODULES.values() for p in arr]
@@ -157,6 +139,22 @@ VIEW_MODES = {
     "map": "Historical Map",
     "models": "Economic Models",
 }
+ELASTICITY_LINK_MODES = {
+    "Price Elasticity of Demand": "Demand",
+    "Price Elasticity of Supply": "Supply",
+}
+MODEL_LINK_ALIASES = {
+    "Elasticity and Total Revenue": "Demand Elasticity and Total Revenue",
+    "Surplus": "Surplus and Deadweight Loss",
+    "Deadweight Loss": "Surplus and Deadweight Loss",
+    "Government Intervention: Price Floor": "Price Floor",
+    "Government Intervention: Price Ceiling": "Price Ceiling",
+    "Derived Demand and VMP": "Derived Demand: MRP and VMP",
+    "Malthusian Trap and Demographic Transition": "Global GDP over Time",
+    "Three Engines and the Great Divergence": "Global GDP over Time",
+    "Poverty, GDP, and the Kuznets Curve": "Global GDP over Time",
+    "Climate Externality and the Atmosphere Commons": "Atmospheric CO₂ Hockey Stick",
+}
 query_snapshot = tuple(sorted((key, str(value)) for key, value in params.items()))
 if query_snapshot and query_snapshot != st.session_state.get("last_query_nav"):
     requested_view = params.get("view")
@@ -168,11 +166,17 @@ if query_snapshot and query_snapshot != st.session_state.get("last_query_nav"):
         st.session_state["mode_sync_needed"] = True
 
     if "model" in params:
-        target = params.get("model")
+        requested_model = params.get("model")
+        target = MODEL_LINK_ALIASES.get(requested_model, requested_model)
+        if target in ELASTICITY_LINK_MODES:
+            st.session_state["price_elasticity_curve"] = ELASTICITY_LINK_MODES[target]
+            target = "Price Elasticity"
         if target in ALL_PAGES:
             st.session_state["mode"] = "Economic Models"
             st.session_state["current_page"] = target
             st.session_state["mode_sync_needed"] = True
+            st.session_state.pop("model_module_selector", None)
+            st.session_state.pop("model_page_selector", None)
     st.session_state["last_query_nav"] = query_snapshot
 elif not query_snapshot:
     st.session_state["last_query_nav"] = None
@@ -204,36 +208,34 @@ def run_page(page_name: str):
         from apps.shifts_single import app as sin_app; sin_app()
     elif page_name == "Double Shifts":
         from apps.shifts_double import app as dou_app; dou_app()
-    elif page_name == "Price Elasticity of Demand":
-        from apps.elasticity_demand import app as ed_app; ed_app()
-    elif page_name == "Elasticity and Total Revenue":
+    elif page_name == "Price Elasticity":
+        from apps.price_elasticity import app as price_elasticity_app
+        price_elasticity_app()
+    elif page_name == "Demand Elasticity and Total Revenue":
         from apps.elasticity_tr import app as etr_app; etr_app()
-    elif page_name == "Price Elasticity of Supply":
-        from apps.elasticity_supply import app as es_app; es_app()
-    elif page_name == "Surplus":
+    elif page_name == "Surplus and Deadweight Loss":
         from apps.surplus import app as sur_app; sur_app()
-    elif page_name == "Government Intervention: Price Floor":
+    elif page_name == "Price Floor":
         from apps.gov_int_p_floor import app as flo_app; flo_app()
-    elif page_name == "Government Intervention: Price Ceiling":
+    elif page_name == "Price Ceiling":
         from apps.gov_int_p_ceiling import app as cei_app; cei_app()
-    elif page_name == "Deadweight Loss":
-        from apps.deadweight_loss import app as dl_app; dl_app()
+    elif page_name == "World Trade Price and Tariffs":
+        from apps.world_trade_tariffs import app as trade_app
+        trade_app()
     elif page_name == "Externalities and Pigouvian Policy":
         from apps.externality_subsidy import app as ext_sub_app; ext_sub_app()
+    elif page_name == "Catto Policy Lab":
+        from apps.catto_policy_lab import app as catto_lab_app
+        catto_lab_app()
     elif page_name == "Types of Goods":
         from apps.remaining_models import types_goods_app; types_goods_app()
-    elif page_name == "Public Goods and Common Resources":
-        from apps.priority_models import public_goods_common_resources_app; public_goods_common_resources_app()
-    elif page_name == "Land + Rent":
-        from apps.land import app as lan_app; lan_app()
-    elif page_name == "Derived Demand and VMP":
-        from apps.remaining_models import vmp_derived_demand_app; vmp_derived_demand_app()
+    elif page_name == "Derived Demand: MRP and VMP":
+        from apps.remaining_models import mrp_derived_demand_app
+        mrp_derived_demand_app()
     elif page_name == "Labor + Wage":
         from apps.labor import app as lab_app; lab_app()
     elif page_name == "Labor Market Policy":
         from apps.priority_models import labor_policy_app; labor_policy_app()
-    elif page_name == "Credit Exclusion and Labor Power":
-        from apps.remaining_models import credit_exclusion_labor_power_app; credit_exclusion_labor_power_app()
     elif page_name == "Capital + Interest":
         from apps.capital import app as cap_app; cap_app()
     elif page_name == "Utility":
@@ -244,15 +246,20 @@ def run_page(page_name: str):
         from apps.remaining_models import labor_leisure_app; labor_leisure_app()
     elif page_name == "Intertemporal Choice":
         from apps.intertemporal_choice import app as ic_app; ic_app()
-    elif page_name == "Behavioral Policy":
-        from apps.remaining_models import behavioral_policy_app; behavioral_policy_app()
-    elif page_name in ("Malthus and Growth", "Malthusian Trap and Demographic Transition"):
+    elif page_name == "Global GDP over Time":
+        from apps.historical_indicators import world_gdp_app
+        world_gdp_app()
+    elif page_name == "Atmospheric CO₂ Hockey Stick":
+        from apps.historical_indicators import atmospheric_co2_app
+        atmospheric_co2_app()
+    elif page_name == "Global Income Inequality Within and Between Countries":
+        from apps.historical_indicators import global_inequality_app
+        global_inequality_app()
+    elif page_name == "Malthus and Growth":
         from apps.remaining_models import malthus_growth_app; malthus_growth_app()
-    elif page_name in ("GDP and Wellbeing Limits", "Poverty, GDP, and the Kuznets Curve"):
-        from apps.remaining_models import gdp_wellbeing_app; gdp_wellbeing_app()
-    elif page_name in ("Capitalism and Climate Change", "Climate Externality and the Atmosphere Commons"):
+    elif page_name == "Capitalism and Climate Change":
         from apps.remaining_models import capitalism_climate_app; capitalism_climate_app()
-    elif page_name in ("Capitalism and Global Inequality", "Global Inequality Model", "Structural Inequality Model", "Three Engines and the Great Divergence"):
+    elif page_name in ("Capitalism and Global Inequality", "Global Inequality Model"):
         from apps.remaining_models import capitalism_inequality_app; capitalism_inequality_app()
     elif page_name == "Lorenz Curve and Gini Coefficient":
         from apps.remaining_models import lorenz_gini_app; lorenz_gini_app()
@@ -268,24 +275,10 @@ def run_page(page_name: str):
         from apps.remaining_models import long_run_exit_app; long_run_exit_app()
     elif page_name == "Economies of Scale":
         from apps.remaining_models import economies_scale_app; economies_scale_app()
-    elif page_name in ("Monopoly and Monopolistic Competition", "Monopolistic Competition and Oligopoly"):
+    elif page_name == "Monopoly and Monopolistic Competition":
         from apps.remaining_models import imperfect_competition_app; imperfect_competition_app()
-    elif page_name == "Price Discrimination":
-        from apps.remaining_models import price_discrimination_app; price_discrimination_app()
-    elif page_name == "Game Theory":
-        from apps.remaining_models import game_theory_app; game_theory_app()
-    elif page_name == "Game Theory Preview":
-        from apps.remaining_models import game_theory_preview_app; game_theory_preview_app()
-    elif page_name == "Antitrust HHI and Merger Analysis":
-        from apps.remaining_models import hhi_antitrust_app; hhi_antitrust_app()
     elif page_name == "Tax Incidence":
         from apps.remaining_models import tax_incidence_app; tax_incidence_app()
-    elif page_name == "Technology, AI Bias, and Climate Inequality":
-        from apps.remaining_models import technology_ai_climate_inequality_app; technology_ai_climate_inequality_app()
-    elif page_name in ("Competition, Information, and Fairness", "AI Bias and Algorithmic Fairness"):
-        from apps.remaining_models import competition_fairness_app; competition_fairness_app()
-    elif page_name == "Climate as Distributional Injustice":
-        from apps.remaining_models import climate_distributional_injustice_app; climate_distributional_injustice_app()
     else:
         st.info("Coming soon…")
 # ---------- Home ----------
@@ -365,22 +358,20 @@ with st.sidebar:
         st.query_params.clear()
 
     if mode == "Economic Models":
-        # pick module/page; update single source of truth
-        modules_list = list(MODULES.keys())
+        modules_list = list(MODULES)
         current_page = st.session_state.get("current_page", ALL_PAGES[0])
-        current_module = next((m for m, pages in MODULES.items() if current_page in pages), modules_list[0])
-        module_index = modules_list.index(current_module) if current_module in modules_list else 0
+        if st.session_state.get("model_module_selector") not in MODULES:
+            current_module = next((m for m, pages in MODULES.items() if current_page in pages), modules_list[0])
+            st.session_state["model_module_selector"] = current_module
 
-        module = st.selectbox("Module", modules_list, index=module_index)
+        module = st.selectbox("Module", modules_list, key="model_module_selector")
         pages = MODULES[module]
 
         if pages:
-            page_index = pages.index(current_page) if current_page in pages else 0
-            page = st.selectbox("Page", pages, index=page_index)
+            if st.session_state.get("model_page_selector") not in pages:
+                st.session_state["model_page_selector"] = current_page if current_page in pages else pages[0]
+            page = st.selectbox("Page", pages, key="model_page_selector")
             st.session_state["current_page"] = page
-        else:
-            st.info("No interactive models for this module yet.")
-            st.session_state["current_page"] = current_page
 
 # ---------- Render ----------
 mode = st.session_state.get("mode", "Home")
@@ -397,4 +388,7 @@ elif mode == "Historical Map":
     timeline_app(MODULES, ALL_PAGES)
 
 elif mode == "Economic Models":
-    run_page(st.session_state["current_page"])
+    if MODULES[module]:
+        run_page(st.session_state["current_page"])
+    else:
+        st.info("No interactive models for this module.")

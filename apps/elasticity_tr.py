@@ -19,7 +19,7 @@ from apps.elasticity_common import (
 
 
 def app():
-    st.subheader("Elasticity and Total Revenue")
+    st.subheader("Demand Elasticity and Total Revenue")
 
     xmax = st.sidebar.number_input("Max Q", 20, 1000, 120, 10, key="etr_xmax")
     ymax = st.sidebar.number_input("Max P", 20, 1000, 120, 10, key="etr_ymax")

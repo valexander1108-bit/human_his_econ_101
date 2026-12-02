@@ -151,12 +151,12 @@ def app(scenario=None, **params):
 
     # Equilibrium markers & guides
     if not (isnan(q0) or isnan(p0)) and show_baseline:
-        add_point(fig, q0, p0, "(Q0*, P0*)")
+        add_point(fig, q0, p0, "Original equilibrium", color="#33658A", symbol="circle-open", position="bottom center")
         fig.add_shape(type="line", x0=q0, y0=0, x1=q0, y1=p0, line=dict(dash="dot", width=1))
         fig.add_shape(type="line", x0=0, y0=p0, x1=q0, y1=p0, line=dict(dash="dot", width=1))
 
     if not (isnan(q1) or isnan(p1)):
-        add_point(fig, q1, p1, "(Q1*, P1*)")
+        add_point(fig, q1, p1, "New equilibrium", symbol="diamond")
         fig.add_shape(type="line", x0=q1, y0=0, x1=q1, y1=p1, line=dict(dash="dot", width=1))
         fig.add_shape(type="line", x0=0, y0=p1, x1=q1, y1=p1, line=dict(dash="dot", width=1))
 

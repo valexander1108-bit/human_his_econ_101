@@ -11,6 +11,8 @@ import folium
 from folium.plugins import MarkerCluster, MiniMap, Fullscreen, HeatMap, TimestampedGeoJson
 from streamlit_folium import st_folium
 
+from data.module_titles import MODULE_LABELS
+
 
 # =========================
 # Year parsing & formatting
@@ -207,6 +209,10 @@ def timeline_app(MODULES=None, ALL_PAGES=None):
         scenarios = json.load(f)
 
     df = pd.DataFrame(scenarios)
+    if "module" in df.columns:
+        module_numbers = df["module"].str.extract(r"^Module\s+(\d+)\b", expand=False)
+        display_labels = {str(number): label for number, label in MODULE_LABELS.items()}
+        df["module"] = module_numbers.map(display_labels).fillna(df["module"])
 
     # Determine source column for year parsing
     source_col = "year" if "year" in df.columns else ("date" if "date" in df.columns else None)
@@ -236,7 +242,9 @@ def timeline_app(MODULES=None, ALL_PAGES=None):
     concepts = ["All"] + sorted([c for c in df.get("concept", pd.Series(dtype=str)).dropna().unique().tolist()])
     concept_sel = st.sidebar.selectbox("Concept", concepts, index=0)
 
-    modules = ["All"] + sorted([m for m in df.get("module", pd.Series(dtype=str)).dropna().unique().tolist()])
+    map_labels = set(df.get("module", pd.Series(dtype=str)).dropna())
+    modules = ["All", *(label for label in MODULE_LABELS.values() if label in map_labels)]
+    modules += sorted(map_labels.difference(MODULE_LABELS.values()))
     module_sel = st.sidebar.selectbox("Module", modules, index=0)
 
     st.sidebar.header("Map Layers")

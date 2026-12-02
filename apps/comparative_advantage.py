@@ -26,15 +26,6 @@ def app(scenario=None, **params):
         px_over_py = st.number_input("World relative price Px/Py (slope = -Px/Py)", 0.01, 100.0, float(params.get("relative_price", 0.8)), 0.05)
         show_trade = st.checkbox("Show trade lines through production points", value=False)
 
-    # Linear PPCs:  y = Ymax - (Ymax/Xmax) * x
-    def ppc_line(Xmax, Ymax, x):
-        return Ymax - (Ymax/Xmax)*x
-
-    xsA = np.linspace(0, Ax, 200)
-    ysA = ppc_line(Ax, Ay, xsA)
-    xsB = np.linspace(0, Bx, 200)
-    ysB = ppc_line(Bx, By, xsB)
-
     # Opportunity costs (constant on linear PPC)
     OCx_A = Ay / Ax     # Y per X in A
     OCx_B = By / Bx     # Y per X in B
@@ -52,13 +43,13 @@ def app(scenario=None, **params):
         sB = st.slider(f"Producer {producer_b}", 0.0, 1.0, 1.0, 0.05)
         
 
-    # Production points (on intercept of the CA good)
+    # Allocate the remaining resources to the other good on each linear PPC.
     if ca_X == producer_a:
-        A_prod = (sA*Ax, 0.0)
-        B_prod = (0.0, sB*By)
+        A_prod = (sA * Ax, (1 - sA) * Ay)
+        B_prod = ((1 - sB) * Bx, sB * By)
     else:
-        A_prod = (0.0, sA*Ay)
-        B_prod = (sB*Bx, 0.0)
+        A_prod = ((1 - sA) * Ax, sA * Ay)
+        B_prod = (sB * Bx, (1 - sB) * By)
 
     # Trade line helpers: line with slope -Px/Py through production point
     def trade_line_through(point, x_max, y_max, slope):
@@ -71,10 +62,16 @@ def app(scenario=None, **params):
     Ymax_all = max(Ay, By) * 1.1
 
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=xsA, y=ysA, mode="lines", name=f"{producer_a}: PPC"))
-    fig.add_trace(go.Scatter(x=xsB, y=ysB, mode="lines", name=f"{producer_b}: PPC"))
-    fig.add_trace(go.Scatter(x=[A_prod[0]], y=[A_prod[1]], mode="markers+text", text=[f"{producer_a} prod"], textposition="top center"))
-    fig.add_trace(go.Scatter(x=[B_prod[0]], y=[B_prod[1]], mode="markers+text", text=[f"{producer_b} prod"], textposition="top center"))
+    fig.add_scatter(x=[0, Ax], y=[Ay, 0], mode="lines+markers", name=f"{producer_a}: PPC",
+                    marker=dict(size=9, symbol="square-open"), cliponaxis=False)
+    fig.add_scatter(x=[0, Bx], y=[By, 0], mode="lines+markers", name=f"{producer_b}: PPC",
+                    marker=dict(size=9, symbol="diamond-open"), cliponaxis=False)
+    fig.add_scatter(x=[A_prod[0]], y=[A_prod[1]], mode="markers+text", name=f"{producer_a} production",
+                    text=[f"{producer_a} prod"], textposition="top center",
+                    marker=dict(size=12, color="#33658A", symbol="square"), cliponaxis=False)
+    fig.add_scatter(x=[B_prod[0]], y=[B_prod[1]], mode="markers+text", name=f"{producer_b} production",
+                    text=[f"{producer_b} prod"], textposition="top center",
+                    marker=dict(size=12, color="#B38210", symbol="diamond"), cliponaxis=False)
     if show_trade:
         xs, ys = trade_line_through(A_prod, Xmax_all, Ymax_all, px_over_py)
         fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", name="A trade line", line=dict(dash="dot")))
