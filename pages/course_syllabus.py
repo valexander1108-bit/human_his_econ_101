@@ -230,7 +230,9 @@ def render_module_block(module: dict, open_module_id: int | None = None):
         else:
             st.markdown("---")
             st.markdown(module.get("tier2_solid", "### Main Learning Objectives (Tier 2)\n_Coming soon._"))
-            st.markdown(module.get("tier1_definitions", "#### Supporting Vocabulary (Tier 1)\n_Coming soon._"))
+            vocabulary = module.get("tier1_definitions", "_Coming soon._")
+            with st.expander("Supporting Vocabulary (Tier 1)", expanded=False):
+                st.markdown(vocabulary.removeprefix("#### Supporting Vocabulary (Tier 1)\n\n"))
             extensions_text = module.get("tier3_extensions")
             primary_texts = materials.get("primary_texts", [])
             if extensions_text or primary_texts:
