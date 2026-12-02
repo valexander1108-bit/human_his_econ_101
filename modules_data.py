@@ -1296,7 +1296,7 @@ for module in MICRO_MODULES:
 
     vocabulary = ", ".join(f"`{term}`" for term in module_summary["vocabulary"])
     module["overview_intuition"] = (
-        f"### Module {module['id']} Overview\n"
+        f"### Module {module['id']} Intuition\n"
         f"{module_summary['summary']}\n\n"
         f"**History and research connection:** {module_summary['history_research']}\n\n"
         f"**Key vocabulary:** {vocabulary}"

@@ -21,7 +21,7 @@ def render_module_summary(module: dict):
     if not summary:
         return
 
-    st.markdown(f"### Module {module['id']} Overview")
+    st.markdown(f"### Module {module['id']} Intuition")
     st.markdown(summary["summary"])
     st.markdown(f"**History and research connection:** {summary['history_research']}")
     st.markdown("**Key vocabulary:** " + ", ".join(f"`{term}`" for term in summary["vocabulary"]))
@@ -42,27 +42,22 @@ def render_course_header():
 - **Course Website:** Canvas (materials and updates)  
 """)
     with st.expander("Full Description"):
-        st.markdown("""
-**Students learn to:**
-- Represent tradeoffs using microeconomic models  
-- Analyze how prices and quantities emerge from interactions between buyers and sellers  
-- Understand production, costs, and strategic behavior  
-- Examine how rules, norms, and institutions create different patterns of incentives  
-- Connect microeconomic theory to diverse historical and contemporary settings  
-
-Throughout the course, economic models are presented as **analytical frameworks** rather than prescriptive systems. Historical cases are used descriptively—to illustrate how different economic environments shape, and are shaped by, human decision-making. Students learn to interpret theory, evaluate assumptions, and observe where models align with or diverge from real human behavior.
-
-The course ends with an overview of how individual decision-making relates to broader social outcomes, including distributional patterns and economic inequality.
-""")
+        st.markdown(
+            "ECON 101 introduces microeconomics through the choices consumers and firms make when resources "
+            "are limited. Students use cost-benefit analysis, graphs, and algebra to explain how prices and "
+            "quantities are determined through equlibrium, how firms make production and hiring decisions, "
+            "and how competitive markets differ from markets where firms have pricing power. Historical "
+            "examples and contemporary policy cases connect these models to questions about economic growth, "
+            "inequality, and market failure."
+        )
     st.markdown("---")
-    st.markdown("## Objectives")
-    st.markdown("""_By the end of this course, students will be able to:_
-- **Explain** core microeconomic principles such as scarcity, opportunity cost, marginal analysis, supply and demand, elasticity, costs, and market failure.
-- **Represent and interpret** economic models using tables, equations, graphs, and clearly labeled axes.
-- **Calculate and explain** market equilibrium, socially optimal outcomes, underprovision, deadweight loss, and corrective subsidies using the micro policy lab framework.
-- **Apply** economic reasoning to historical evidence, including archive-based examples of education policy and market development.
-- **Use economic research** to connect models to real policy questions, especially positive externalities in education.
-- **Write policy recommendations** that combine quantitative evidence, historical context, research sources, implementation limits, and clear next steps.
+    st.markdown("## Learning Objectives")
+    st.markdown("""By the end of the semester, students must be able to:
+
+- Understand the assumptions of and differences between competitive and non competitive markets.
+- Use cost-benefit analysis to explain consumer and firm behavior.
+- Explain markets, consumer behavior, and firm behavior through graphical analysis and algebraic reasoning.
+- Understand the demand for resources, intuitively and graphically.
 """)
 
     st.markdown("---")
@@ -72,11 +67,11 @@ _This course uses a **tiered learning structure** to support a wide range of lea
 
 - **Baseline — _Intuition & Big Ideas_** — A conceptual introduction that builds economic intuition before formal tools.  
 
-- **Main Learning Objectives (Tier 2)** define what every student should be able to do and guide course assessments. Students use graphs, tables, formulas, linear equations, slopes, percentages, and area calculations. No coding, calculus, or linear algebra is required.
+- **Main Learning Objectives (Tier 2)** ask students to use graphs, tables, formulas, linear equations, slopes, percentages, and area calculations. No coding, calculus, or linear algebra is required.
 
-- **Supporting Vocabulary (Tier 1)** covers the vocabulary and skills students use to work toward the main objectives.
+- **Supporting Vocabulary (Tier 1)** is a collapsible section in each module with key terms for the main objectives.
                 
-- **Tier 3 — _Quantitative Extension_** — Optional deeper work using advanced algebra, introductory calculus, coding, simulation, data analysis, and more formal model critique.
+- **Tier 3 — Quantitative Extension and Primary Readings** is a collapsible section with optional quantitative work, model critique, and primary source readings.
 """)
     
     with st.expander("Required Materials", expanded=False):
@@ -350,7 +345,7 @@ Economics leans on proportional reasoning, linear relationships on a quadrant pl
 **Tiered objectives**
 - **Main Learning Objectives (Tier 2)** ask students to apply proportional reasoning, linear equations, slopes, intercepts, systems of equations, midpoint and percent-change formulas, and areas to economic models. These skills guide assessment.
 - **Supporting Vocabulary (Tier 1)** covers core vocabulary, ratios, percents, decimals, fractions, coordinate-plane reading, slope as rise over run, and simple tables that show marginal change.
-- **Tier 3 — Quantitative Extension:** use advanced algebra, introductory calculus, linear algebra, coding, simulation, and data analysis to derive formulas, compare nonlinear models, automate graphing, and test sensitivity to assumptions.
+- **Tier 3 — Quantitative Extension and Primary Readings** includes optional work with advanced algebra, introductory calculus, linear algebra, coding, simulation, and data analysis alongside the module's primary readings.
 
 **Where it shows up**
 - Modules 1–4: slopes, intercepts, and 2×2 systems for equilibrium; triangle/rectangle areas for surplus and DWL; percent changes for shocks.
