@@ -14,7 +14,7 @@ MICRO_MODULES = [{'id': 1,
   'short_desc': 'Scarcity, opportunity cost, models-as-maps, budget constraints, PPM, and '
                 'comparative advantage.',
   'big_questions': '### Big Questions\n\n- How do economists think about the world around us and how do they turn everyday choices into quantifiable models?\n- How do scarcity, rational choice and marginal analysis shape economic thought?\n- How can the budget constraint, Production Possibilities Model, and comparative advantage explain constraints, opportunity cost, tradeoffs, and growth?',
-  'tier1_definitions': '#### Supporting Concepts and Math (Tier 1)\n'
+  'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'
@@ -104,7 +104,7 @@ MICRO_MODULES = [{'id': 1,
   'short_desc': 'Labor-leisure feasible frontiers, intertemporal choice, behavioral limits, and '
                 'institutional constraints.',
   'big_questions': '### Big Questions\n\n- How do utility, marginal utility and diminishing marginal utility influence human behavior?\n- How does a Feasible Set help explain individual labor choice and income flow?\n- How do limited time, cognition, and information influence choice?',
-  'tier1_definitions': '#### Supporting Concepts and Math (Tier 1)\n'
+  'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'
@@ -181,7 +181,7 @@ MICRO_MODULES = [{'id': 1,
   'short_desc': 'Utility, indifference curves, optimal bundles, demand and supply, equilibrium, '
                 'and market shifts.',
   'big_questions': '### Big Questions\n\n- How do budget constraints and indifferences curves graphically represent optimal choice in the market for goods?\n- What is the mathematical significance of where supply and demand intersect?\n- What can be determined about market price and market quantity when both the supply and demand curve shift at the same time?',
-  'tier1_definitions': '#### Supporting Concepts and Math (Tier 1)\n'
+  'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'
@@ -261,7 +261,7 @@ MICRO_MODULES = [{'id': 1,
   'short_desc': 'Elasticity, total revenue, surplus, price controls, deadweight loss, and tax '
                 'incidence.',
   'big_questions': '### Big Questions\n\n- How does the price elasticity of demand for a good influence a firm’s total revenue?\n- How can surplus be used as a measure of welfare within a market?\n- How can deadweight loss evaluate market inefficiencies when conditions for market equilibrium are not met?',
-  'tier1_definitions': '#### Supporting Concepts and Math (Tier 1)\n'
+  'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'
@@ -368,7 +368,7 @@ MICRO_MODULES = [{'id': 1,
   'short_desc': 'Product versus factor markets, MRP and VMP, land, labor, capital, rents, wages, interest, '
                 'and monopsony preview.',
   'big_questions': '### Big Questions\n\n- How does Neoclassical economic theory explain income and resource distribution?\n- How is factor demand derived from the production decisions of firms?\n- How does marginal analysis help the firm derive their demand for labor?',
-  'tier1_definitions': '#### Supporting Concepts and Math (Tier 1)\n'
+  'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'
@@ -463,7 +463,7 @@ MICRO_MODULES = [{'id': 1,
   'short_desc': 'Course thesis synthesis, capitalism, great divergence, Malthus, externalities, '
                 'and climate as market failure.',
   'big_questions': '### Big Questions\n\n- What explains economic inequality and divergence?\n- What role did the technological revolution play in growth?\n- What are the potential roles of capitalism, government, and the biosphere in economic growth?',
-  'tier1_definitions': '#### Supporting Concepts and Math (Tier 1)\n'
+  'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'
@@ -531,7 +531,7 @@ MICRO_MODULES = [{'id': 1,
   'short_desc': 'Poverty traps, Lorenz curves, factor-market inequality, principal-agent problems, '
                 'and informal game theory preview.',
   'big_questions': '### Big Questions\n\n- What is the difference between inequality of wealth vs. inequality of income?\n- How do limitations to the intertemporal choice model connect to the Poverty Trap?\n- How do Principal-Agent Problems influence lenders and borrowers?',
-  'tier1_definitions': '#### Supporting Concepts and Math (Tier 1)\n'
+  'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'
@@ -611,7 +611,7 @@ MICRO_MODULES = [{'id': 1,
   'short_desc': 'Technology diffusion, digital divide, AI bias, and climate as distributional '
                 'injustice.',
   'big_questions': '### Big Questions\n\n- How do historic inequality within the global south and current dynamics of global income inequality connect?\n- Why doesn’t racial discrimination in capitalist systems quiet make rational or mathematical sense within traditional neoclassical thought?\n- What tradeoffs exist between production growth and fairness/equity?',
-  'tier1_definitions': '#### Supporting Concepts and Math (Tier 1)\n'
+  'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'
@@ -685,7 +685,7 @@ MICRO_MODULES = [{'id': 1,
   'short_desc': 'Firms, economic profit, production functions, principal-agent problems, short-run '
                 'costs, and economies of scale.',
   'big_questions': '### Big Questions\n\n- What is the difference between accounting and economic profits?\n- How do the four types of markets shape firm behavior?\n- How do short-run production, short-run costs, economies of scale, and long-run costs fit together?',
-  'tier1_definitions': '#### Supporting Concepts and Math (Tier 1)\n'
+  'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'
@@ -759,7 +759,7 @@ MICRO_MODULES = [{'id': 1,
   'short_desc': 'MR = MC, perfect competition, shutdown, long-run entry and exit, monopoly, and '
                 'price discrimination.',
   'big_questions': '### Big Questions\n\n- What are the economic and mathematical theories behind profit maximization?\n- How does marginal analysis determine profit-maximizing short-run and long-run production decisions for a perfectly competitive firm?\n- How does monopoly change profit-maximizing behavior and long-run efficiency?',
-  'tier1_definitions': '#### Supporting Concepts and Math (Tier 1)\n'
+  'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'
@@ -844,7 +844,7 @@ MICRO_MODULES = [{'id': 1,
   'short_desc': 'Monopolistic competition, oligopoly, payoff matrices, Nash equilibrium, prison '
                 'dilemmas, and antitrust.',
   'big_questions': '### Big Questions\n\n- How does game theory explain profit maximizing behavior for oligopolies?\n- How does monopolistic competition deepen understanding of the spectrum of market competitiveness?\n- How does market regulation through antitrust law respond to imperfect competition?',
-  'tier1_definitions': '#### Supporting Concepts and Math (Tier 1)\n'
+  'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'
@@ -935,7 +935,7 @@ MICRO_MODULES = [{'id': 1,
   'short_desc': 'Types of goods, externalities, Pigouvian policy, dynamic policy design, '
                 'behavioral policy, public goods games, and course synthesis.',
   'big_questions': '### Big Questions\n\n- Why is the market quantity less than the socially optimal quantity?\n- How might education subsidies help achieve the socially optimal outcome?\n- What size subsidy would be needed to reach the social optimum?\n- What are some other real-world examples of positive externalities?',
-  'tier1_definitions': '#### Supporting Concepts and Math (Tier 1)\n'
+  'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'

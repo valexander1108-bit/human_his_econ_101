@@ -74,7 +74,7 @@ _This course uses a **tiered learning structure** to support a wide range of lea
 
 - **Main Learning Objectives (Tier 2)** define what every student should be able to do and guide course assessments. Students use graphs, tables, formulas, linear equations, slopes, percentages, and area calculations. No coding, calculus, or linear algebra is required.
 
-- **Supporting Concepts and Math (Tier 1)** cover the vocabulary and skills students use to work toward the main objectives.
+- **Supporting Vocabulary (Tier 1)** covers the vocabulary and skills students use to work toward the main objectives.
                 
 - **Tier 3 — _Quantitative Extension_** — Optional deeper work using advanced algebra, introductory calculus, coding, simulation, data analysis, and more formal model critique.
 """)
@@ -201,6 +201,12 @@ def render_module_block(module: dict, open_module_id: int | None = None):
             st.info("BRIDGE MODULE: synthesis of Modules 1-5 and transition into the second half of the course.")
         
         render_module_summary(module)
+        readings = materials.get("readings", [])
+        if readings:
+            with st.expander("Textbook Readings", expanded=False):
+                for rd in readings:
+                    st.markdown(f"- [{rd['label']}]({rd['url']})")
+
         big_questions = module.get("big_questions")
         if big_questions:
             st.markdown(big_questions)
@@ -224,7 +230,7 @@ def render_module_block(module: dict, open_module_id: int | None = None):
         else:
             st.markdown("---")
             st.markdown(module.get("tier2_solid", "### Main Learning Objectives (Tier 2)\n_Coming soon._"))
-            st.markdown(module.get("tier1_definitions", "#### Supporting Concepts and Math (Tier 1)\n_Coming soon._"))
+            st.markdown(module.get("tier1_definitions", "#### Supporting Vocabulary (Tier 1)\n_Coming soon._"))
             extensions_text = module.get("tier3_extensions")
             primary_texts = materials.get("primary_texts", [])
             if extensions_text or primary_texts:
@@ -239,11 +245,6 @@ def render_module_block(module: dict, open_module_id: int | None = None):
                             meta = f" ({', '.join([m for m in meta_parts if m])})" if any(meta_parts) else ""
                             note_suffix = f" — {note}" if note else ""
                             st.markdown(f"- [{pt['label']}]({pt['url']}){note_suffix}{meta}")
-            readings = materials.get("readings", [])
-            if readings:
-                with st.expander("Textbook Readings", expanded=False):
-                    for rd in readings:
-                        st.markdown(f"- [{rd['label']}]({rd['url']})")
 
         st.markdown("---")
         st.markdown(f"### Module {module['id']} Course Materials")
@@ -346,7 +347,7 @@ Economics leans on proportional reasoning, linear relationships on a quadrant pl
 
 **Tiered objectives**
 - **Main Learning Objectives (Tier 2)** ask students to apply proportional reasoning, linear equations, slopes, intercepts, systems of equations, midpoint and percent-change formulas, and areas to economic models. These skills guide assessment.
-- **Supporting Concepts and Math (Tier 1)** cover core vocabulary, ratios, percents, decimals, fractions, coordinate-plane reading, slope as rise over run, and simple tables that show marginal change.
+- **Supporting Vocabulary (Tier 1)** covers core vocabulary, ratios, percents, decimals, fractions, coordinate-plane reading, slope as rise over run, and simple tables that show marginal change.
 - **Tier 3 — Quantitative Extension:** use advanced algebra, introductory calculus, linear algebra, coding, simulation, and data analysis to derive formulas, compare nonlinear models, automate graphing, and test sensitivity to assumptions.
 
 **Where it shows up**
