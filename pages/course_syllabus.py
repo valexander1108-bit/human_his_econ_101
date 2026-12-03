@@ -60,22 +60,18 @@ def render_course_header():
 - Understand the demand for resources, intuitively and graphically.
 """)
 
-    st.markdown("---")
-    st.markdown("## Content")
-    st.markdown("""
-_This course uses a **tiered learning structure** to support a wide range of learners._
 
-- **Baseline — _Intuition & Big Ideas_** — A conceptual introduction that builds economic intuition before formal tools.  
-
-- **Main Learning Objectives (Tier 2)** ask students to use graphs, tables, formulas, linear equations, slopes, percentages, and area calculations. No coding, calculus, or linear algebra is required.
-
-- **Supporting Vocabulary (Tier 1)** is a collapsible section in each module with key terms for the main objectives.
-                
-- **Tier 3 — Quantitative Extension and Primary Readings** is a collapsible section with optional quantitative work, model critique, and primary source readings.
-""")
-    
-    with st.expander("Required Materials", expanded=False):
+def render_course_content():
+    with st.expander("How to explore course content and objectives based on your goals and skills?", expanded=False):
         st.markdown("""
+- **Intuition & Big Ideas** build economic intuition before you work with formal tools.
+- **Main Learning Objectives (Tier 2)** guide all practice and assessments. Apply proportional reasoning, graphs, tables, linear equations and systems, slopes, intercepts, midpoint and percent-change formulas, and area calculations to economic models.
+- **Supporting Vocabulary (Tier 1)** helps you review key terms and skills used in the main objectives, including ratios, percents, decimals, fractions, coordinate graphs, slope as rise over run, and tables that show marginal change.
+- **Tier 3 — Quantitative Extension and Primary Readings** offers optional primary readings, model critique, and quantitative work with advanced algebra, introductory calculus, linear algebra, coding, simulation, and data analysis.
+""")
+        st.markdown("""
+### Required Materials
+
 **Classroom Materials**  
 - Notebook and laptop each class - PHONES IN BAGS - I will direct laptop usage. 
                     
@@ -93,7 +89,6 @@ _This course uses a **tiered learning structure** to support a wide range of lea
 **Additional Texts**  
 - The course draws on my own learning experiences with multiple economics texts (e.g. Mankiw, McConnell, Brue & Finn 19e, corECON) to deepen selected topics and ensure alignment to cannonical economic coursework. 
 """)
-    st.markdown("---")
 
 
 def _embed_url(url: str) -> str:
@@ -340,14 +335,9 @@ Students engage directly with core microeconomic theory, primary economic texts,
 
     with st.expander("Math Prerequisites", expanded=False):
         st.markdown("""
-Economics leans on proportional reasoning, linear relationships on a quadrant plane, and marginal thinking. We build these skills in tiers so every student has a clear path into the math economists use.
-
-**Tiered objectives**
-- **Main Learning Objectives (Tier 2)** ask students to apply proportional reasoning, linear equations, slopes, intercepts, systems of equations, midpoint and percent-change formulas, and areas to economic models. These skills guide assessment.
-- **Supporting Vocabulary (Tier 1)** covers core vocabulary, ratios, percents, decimals, fractions, coordinate-plane reading, slope as rise over run, and simple tables that show marginal change.
-- **Tier 3 — Quantitative Extension and Primary Readings** includes optional work with advanced algebra, introductory calculus, linear algebra, coding, simulation, and data analysis alongside the module's primary readings.
+Economics leans on proportional reasoning, linear relationships on a quadrant plane, and marginal thinking.
 """)
-        st.caption("All practice materials and assessments align to these objectives. Recommended prerequisite: Algebra 1.")
+        st.caption("Algebra 1 is the recommended prerequisite.")
 
     with st.expander("Assignments"):
         st.markdown("""
@@ -486,3 +476,5 @@ Behavioral health is a key part of your overall well-being. A brief screening is
     st.markdown("## Modules")
     for module in MICRO_MODULES:
         render_module_block(module, open_module_id)
+
+    render_course_content()
