@@ -27,21 +27,6 @@ MICRO_MODULES = [{'id': 1,
                        '- **PPM**\n'
                        '- **comparative advantage**',
   'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Understand how to use classroom resources in order to meet course expectations.\n- **Part 2:** Identify and explain three key principles in economic thought and their philosophical origins: scarcity, rational choice and marginal analysis.\n- **Part 3:** Use cross-referenced resources to explore key features of economics as an academic discipline and timelines of economic history.\n- **Part 4:** Develop the budget constraint in order to understand how economist model individual consumer decision-making under constraints of income - with a focus on scarcity.\n- **Part 5:** Develop the Production Possibilities Model to form a deeper understanding of how economist model individual producer decision-making - with a focus on opportunity cost and tradeoffs.\n- **Part 6:** Use the PPCs of two countries to explore comparative advantage conceptually and explain how marginal analysis and trade is beneficial to growth and production.',
-  'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
-                      '\n'
-                      'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
-                      'introductory calculus, linear algebra, coding, simulation, or more rigorous '
-                      'mathematical proof. By the end of Tier 3, students can choose to:\n'
-                      '\n'
-                      '- Use advanced algebra to generalize budget constraints and PPMs with '
-                      'parameters.\n'
-                      '- Use spreadsheet or Python code to generate frontier graphs and '
-                      'sensitivity checks.\n'
-                      '- Compare linear and nonlinear opportunity-cost structures formally.\n'
-                      '- Begin rigorous model critique by identifying assumptions as mathematical '
-                      'restrictions.\n'
-                      '- Formalize the **models-as-maps** critique by writing assumptions as '
-                      'constraints and testing what changes when they are relaxed.',
   'materials': {'models': [{'label': 'Budget Constraint', 'url': '?model=Budget%20Constraint'},
                            {'label': 'PPC', 'url': '?model=PPC'},
                            {'label': 'Comparative Advantage',
@@ -118,21 +103,6 @@ MICRO_MODULES = [{'id': 1,
                        '- **bandwidth tax**\n'
                        '- **capabilities**',
   'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Use the asynchronous assignment to define utility, marginal utility and the influence of diminishing marginal utility on human behavior.\n- **Part 2:** Develop an individual production function and corresponding Feasible Set (tradeoff between work and free-time) - use this to understand individual labor choice and income flow.\n- **Part 3:** Review indifference curves and consumption bundles - use budget constraints and indifferences curves to graphically represent optimal choice in the market for goods.\n- **Part 4:** Use your understanding of optimal choice to develop the intertemporal choice model to graphically illustrate the lending and borrowing behavior of individuals based on preference - consider the difference between borrowing as a consumer against borrowing as a producer.\n- **Part 5:** Explore core behavioral economic scholarship to develop a working conceptual model of bounded rationality and how limited time, cognition, and information influence choice.',
-  'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
-                      '\n'
-                      'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
-                      'introductory calculus, linear algebra, coding, simulation, or more rigorous '
-                      'mathematical proof. By the end of Tier 3, students can choose to:\n'
-                      '\n'
-                      '- Derive feasible-frontier equations symbolically and analyze parameter '
-                      'changes with advanced algebra.\n'
-                      '- Use introductory calculus to interpret marginal product, MRS, and '
-                      'optimality conditions.\n'
-                      '- Code labor-leisure and intertemporal simulations with sliders for wage '
-                      'and interest-rate shocks.\n'
-                      '- Explore present-biased choice with simple dynamic or recursive models.\n'
-                      '- Code or derive extensions that compare rational intertemporal '
-                      'optimization with present-biased behavior.',
   'materials': {'models': [{'label': 'Labor-Leisure Choice',
                             'url': '?model=Labor-Leisure%20Choice'},
                            {'label': 'Utility', 'url': '?model=Utility'},
@@ -196,20 +166,6 @@ MICRO_MODULES = [{'id': 1,
                        '- **normal good**\n'
                        '- **inferior good**',
   'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 3:** Review indifference curves and consumption bundles - use budget constraints and indifferences curves to graphically represent optimal choice in the market for goods.\n- **Part 1:** Define the **law of demand -** determine graphical representations of demand and changes in **quantity demanded**.\n- **Part 2:** Define the **law of supply** - determine graphical representations of supply and changes in **quantity supplied.**\n- **Part 3:** Explore the mathematical significance of **where supply and demand intersect a**nd practice graphical determination of **market price and market quantity.**\n- **Part 4:** Review the demand curve and explore what **shifts demand left or right** on a coordinate plane**.**\n- **Part 5:** Review the supply curve and explore what **shifts supply left or right** on a coordinate plane**.**\n- **Part 6:** Isolate what can be determined about market price and market quantity when both the supply and demand curve shift at the same time.',
-  'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
-                      '\n'
-                      'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
-                      'introductory calculus, linear algebra, coding, simulation, or more rigorous '
-                      'mathematical proof. By the end of Tier 3, students can choose to:\n'
-                      '\n'
-                      '- Use constrained optimization notation for utility maximization and the '
-                      'MRS = price-ratio condition.\n'
-                      '- Apply introductory calculus to marginal utility and demand sensitivity.\n'
-                      '- Use matrix or linear-system methods to solve multiple market equilibria.\n'
-                      '- Code demand, supply, and consumer-choice simulations from parameterized '
-                      'functions.\n'
-                      '- Derive consumer demand from utility maximization and compare the '
-                      'derivation with behavioral deviations.',
   'materials': {'models': [{'label': 'Demand (schedule → line)',
                             'url': '?model=Demand%20(schedule%20%E2%86%92%20line)'},
                            {'label': 'Supply (schedule → line)',
@@ -279,22 +235,6 @@ MICRO_MODULES = [{'id': 1,
                        '- **deadweight loss**\n'
                        '- **tax incidence**',
   'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Define inelastic, elastic, unit elastic, and perfect elasticities using the formula for price elasticity of demand. Compare point elasticity with arc elasticity and calculate arc elasticity using the midpoint formula.\n- **Part 2:** Define total revenue and how the price elasticity of demand for a good influences a firm’s total revenue.\n- **Part 3:** Explore other applications of price elasticity of demand to make determinations between substitutes, complements, inferior and normal goods.\n- **Part 4:** Apply concepts of elasticity to producers and the law of supply.\n- **Part 5:** Articulate what market factors determine elasticity and explore how elasticity changes with growth.\n- **Part 1:** Review market price and market quantity and define the theory of market  equilibrium.\n- **Part 2:** Explore how to use surplus as a measure of welfare within a market.\n- **Part 3:** Understand the potential impact of government intervention within markets using price-floors and price-ceilings.\n- **Part 4:** Calculate deadweight loss to evaluate market inefficiencies when conditions for market equilibrium are not met.\n- **Part 5:** Understand the big picture of the market model with an online game.\n- **Part 6:** Extension of the Market Model: tax indices and market interactions between elasticity and surplus.',
-  'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
-                      '\n'
-                      'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
-                      'introductory calculus, linear algebra, coding, simulation, or more rigorous '
-                      'mathematical proof. By the end of Tier 3, students can choose to:\n'
-                      '\n'
-                      '- Derive point elasticity and compare it with midpoint elasticity using '
-                      'calculus intuition.\n'
-                      '- Use symbolic algebra to derive tax incidence formulas from linear supply '
-                      'and demand.\n'
-                      '- Code welfare diagrams that compute CS, PS, TS, tax revenue, and DWL '
-                      'automatically.\n'
-                      '- Extend to nonlinear curves and compare area calculations with '
-                      'integration.\n'
-                      '- Use calculus, integration, or code to compare linear and nonlinear '
-                      'welfare, elasticity, and incidence results.',
   'materials': {'models': [{'label': 'Price Elasticity', 'url': '?model=Price%20Elasticity'},
                            {'label': 'Point and Arc Elasticity',
                             'url': '?model=Point%20and%20Arc%20Elasticity'},
@@ -387,21 +327,6 @@ MICRO_MODULES = [{'id': 1,
                        '- **interest rate**\n'
                        '- **monopsony**',
   'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Explore Neoclassical economic theory as a theory of income and resource distribution.\n- **Part 2:** Identify the factors of production and begin to explore how their demand is derived from the production decisions of firms.\n- **Part 4:** Use a loanable-funds model to explain how the marginal return on capital affects borrowing demand and how an interest rate ceiling can create a credit shortage.\n- **Part 3:** Develop a static supply and demand model for land rents - analyze the impact of inelastic land supply throughout history.\n- **Part 5:** Develop a static supply and demand model for labor and explore market determents of wages.\n- **Part 6:** Explore what shifts the supply and demand of labor.\n- **Part 7:** Explore how the firm uses marginal analysis to derive its demand for labor.\n- **Part 8:** Compare competitive hiring with monopsony and explain how employer power creates a gap between wages and MRP while product market power creates a gap between MRP and VMP.',
-  'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
-                      '\n'
-                      'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
-                      'introductory calculus, linear algebra, coding, simulation, or more rigorous '
-                      'mathematical proof. By the end of Tier 3, students can choose to:\n'
-                      '\n'
-                      '- Derive MRP and VMP from production and revenue functions using '
-                      'introductory calculus.\n'
-                      '- Use systems of equations to model linked land, labor, and capital '
-                      'markets.\n'
-                      '- Code factor-market simulations with interdependent shocks.\n'
-                      '- Use linear algebra notation to represent input combinations and '
-                      'productivity changes.\n'
-                      '- Model monopsony or linked factor markets with systems of equations or '
-                      'matrix notation.',
   'materials': {'models': [{'label': 'Capital + Interest', 'url': '?model=Capital%20%2B%20Interest'},
                            {'label': 'Labor + Wage', 'url': '?model=Labor%20%2B%20Wage'},
                            {'label': 'Labor Market Policy',
@@ -482,22 +407,6 @@ MICRO_MODULES = [{'id': 1,
                        '- **social cost**\n'
                        '- **toolkit blind spots**',
   'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Objective 1:** Understand economic inequality and divergence.\n- **Objective 2**: Identify the technological revolution and its impact on growth.\n- **Objective 3**: Explore the potential roles of capitalism in economic growth.\n- **Objective 4**: Establish the importance of the government in capitalist economies.\n- **Objective 5**: Develop an understanding of the interaction between economics and the biosphere.',
-  'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
-                      '\n'
-                      'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
-                      'introductory calculus, linear algebra, coding, simulation, or more rigorous '
-                      'mathematical proof. By the end of Tier 3, students can choose to:\n'
-                      '\n'
-                      '- Formalize the Malthusian model with equations for population, average '
-                      'product, and subsistence.\n'
-                      '- Use coded simulations to show poverty traps, external costs, or climate '
-                      'damages over time.\n'
-                      '- Connect the hockey-stick graph to growth-rate calculations and '
-                      'exponential functions.\n'
-                      '- Use rigorous mathematical critique to identify what the first-half '
-                      'toolkit cannot represent.\n'
-                      '- Simulate Malthusian dynamics, external costs, or climate damages to test '
-                      'the bridge thesis rigorously.',
   'materials': {'models': [{'label': 'Global GDP over Time',
                             'url': '?model=Global%20GDP%20over%20Time'},
                            {'label': 'Atmospheric CO₂ Hockey Stick',
@@ -552,20 +461,6 @@ MICRO_MODULES = [{'id': 1,
                        '- **moral hazard**\n'
                        '- **strategic interdependence**',
   'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Develop a personal definition of inequality and understand the difference between inequality of wealth vs. inequality of income.\n- Part 3: Understand limitations to the intertemporal choice model - connect these limitations to  discourse around **The Poverty Trap** in current public policy literature.\n- **Part 4:** Develop an understanding of the Principal-Agent Problem and how this influences lenders and borrowers - in particular - highlight, how capital markets become a new landscape for inequality in Capitalist systems.',
-  'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
-                      '\n'
-                      'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
-                      'introductory calculus, linear algebra, coding, simulation, or more rigorous '
-                      'mathematical proof. By the end of Tier 3, students can choose to:\n'
-                      '\n'
-                      '- Calculate Gini coefficients from grouped or microdata using formulas or '
-                      'code.\n'
-                      '- Use matrix payoff representations to prepare for formal game theory.\n'
-                      '- Model credit exclusion with parameterized borrowing constraints and '
-                      'interest-rate spreads.\n'
-                      '- Use coding or data analysis to build Lorenz curves from real datasets.\n'
-                      '- Use data or code to construct Lorenz curves, Gini coefficients, and '
-                      'credit-constraint simulations.',
   'materials': {'models': [{'label': 'Lorenz Curve and Gini Coefficient',
                             'url': '?model=Lorenz%20Curve%20and%20Gini%20Coefficient'}],
                 'readings': [{'chapter': 15,
@@ -629,21 +524,6 @@ MICRO_MODULES = [{'id': 1,
                        '- **fairness impossibility theorem**\n'
                        '- **climate risk exposure**',
   'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 2:** Understand historic inequality within the global south, while exploring current dynamics of global income inequality.\n- **Part 5:** Explore how racial discrimination in capitalist systems doesn’t quiet make rational or mathematical sense within traditional neoclassical thought.\n- **Part 6:** Explore how technology and education act as mitigating factors to the malthusian trap (production decline) AND inequality in a dynamic economy - explore potential tradeoffs between production growth and fairness/equity.\n- **Part 7:** Develop an original microeconomic thesis statement on inequality within the global economy.',
-  'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
-                      '\n'
-                      'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
-                      'introductory calculus, linear algebra, coding, simulation, or more rigorous '
-                      'mathematical proof. By the end of Tier 3, students can choose to:\n'
-                      '\n'
-                      '- Fit or simulate S-curve diffusion models with logistic functions.\n'
-                      '- Use confusion matrices to analyze algorithmic fairness metrics and '
-                      'tradeoffs.\n'
-                      '- Code simple classification or screening examples to show proxy '
-                      'discrimination.\n'
-                      '- Model climate exposure and factor-productivity impacts with indexed data '
-                      'or matrix notation.\n'
-                      '- Use confusion matrices, logistic curves, or coded simulations to evaluate '
-                      'AI fairness and diffusion claims.',
   'materials': {'models': [],
                 'readings': [{'chapter': 15,
                               'label': 'OpenStax Ch 15: Poverty and Economic Inequality',
@@ -708,20 +588,6 @@ MICRO_MODULES = [{'id': 1,
                        '- **MC**\n'
                        '- **LRAC**',
   'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Explore a sample problem to distinguish between accounting and economic profits.\n- **Part 2:** Develop an understanding of the four types of markets and how we will explore firm behavior within them.\n- **Part 3:** Engage with a Manager at a large firm to explore firm structure and decision making.\n- **Part 4:** Develop familiarity with short-run production for a firm, distinguishing between total, average, and marginal product.\n- **Part 5:** Develop familiarity with short-run costs of a firm, distinguishing between total, average and marginal cost.\n- **Part 6:** Apply what you have learned in previous sections to explore economies of scale and differences between long-run and short-run productions and costs.',
-  'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
-                      '\n'
-                      'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
-                      'introductory calculus, linear algebra, coding, simulation, or more rigorous '
-                      'mathematical proof. By the end of Tier 3, students can choose to:\n'
-                      '\n'
-                      '- Derive MC and average cost relationships from total cost functions using '
-                      'calculus.\n'
-                      '- Use advanced algebra to compare short-run and long-run cost envelopes.\n'
-                      '- Code cost tables and graphs from production functions.\n'
-                      '- Use optimization logic to connect firm boundaries, transaction costs, and '
-                      'principal-agent constraints.\n'
-                      '- Derive cost curves from production functions and use code to generate '
-                      'cost-table sensitivity analysis.',
   'materials': {'models': [{'label': 'Economic vs Accounting Profit',
                             'url': '?model=Economic%20vs%20Accounting%20Profit'},
                            {'label': 'Cost of Production', 'url': '?model=Cost%20of%20Production'},
@@ -781,20 +647,6 @@ MICRO_MODULES = [{'id': 1,
                        '- **barriers to entry**\n'
                        '- **price discrimination**',
   'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Review Unit 9\n- **Part 2:** Develop an understanding of the economic and mathematical theories behind profit maximization.\n- **Part 3:** Define rules and use marginal analysis to determine profit-maximizing, short-run production decisions for a perfectly competitive firm.\n- **Part 4:** Define rules and use marginal analysis to determine profit maximizing, long-run production decisions for a perfectly competitive firm.\n- **Part 5:** Define rules and use marginal analysis to determine profit-maximizing, short-run production decisions for a monopoly.\n- **Part 6:** Apply what you have learned to compare the efficiency of perfect competition and monopoly markets in the long-run.',
-  'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
-                      '\n'
-                      'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
-                      'introductory calculus, linear algebra, coding, simulation, or more rigorous '
-                      'mathematical proof. By the end of Tier 3, students can choose to:\n'
-                      '\n'
-                      '- Derive MR from inverse demand and solve MR = MC symbolically.\n'
-                      '- Use calculus to compare profit maximization under perfect competition and '
-                      'monopoly.\n'
-                      '- Code profit surfaces, shutdown regions, and entry-exit simulations.\n'
-                      '- Use linear systems to compare monopoly, competition, and '
-                      'price-discrimination outcomes.\n'
-                      '- Use calculus or coded simulations to compare competitive, monopoly, '
-                      'shutdown, and price-discrimination outcomes.',
   'materials': {'models': [{'label': 'Perfect Competition: Profit Maximization',
                             'url': '?model=Perfect%20Competition:%20Profit%20Maximization'},
                            {'label': 'Perfect Competition: Shutdown Point',
@@ -868,21 +720,6 @@ MICRO_MODULES = [{'id': 1,
                        '- **cartel**\n'
                        '- **HHI**',
   'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Learn the basic framework of game theory and play the prisoner’s dilemma game.\n- **Part 2:** Use game theory to explore profit maximizing behavior for oligopolies.\n- **Part 3:** Explore profit maximizing behavior for monopolistic competition in order to deepen your understanding of the spectrum of market competitiveness.\n- **Part 4:** Develop a brief understanding of market regulation through antitrust law.\n- **Part 5:** Refine your understanding of market models by modeling three distinct markets in business centers.',
-  'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
-                      '\n'
-                      'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
-                      'introductory calculus, linear algebra, coding, simulation, or more rigorous '
-                      'mathematical proof. By the end of Tier 3, students can choose to:\n'
-                      '\n'
-                      '- Represent games with matrices and solve for Nash equilibria '
-                      'systematically.\n'
-                      '- Use linear algebra notation for mixed strategies as an optional '
-                      'extension.\n'
-                      "- Code repeated prisoner's dilemma, cartel-cheating, or merger "
-                      'simulations.\n'
-                      '- Extend oligopoly models with Cournot or Bertrand algebra.\n'
-                      '- Use matrix notation, mixed-strategy logic, or repeated-game simulations '
-                      'to extend the game theory models.',
   'materials': {'models': [{'label': 'Monopolistic Competition: Entry, Exit, and Zero Profit',
                             'url': '?model=Monopolistic%20Competition%3A%20Entry%2C%20Exit%2C%20and%20Zero%20Profit'},
                            {'label': 'Monopolistic Competition vs. Perfect Competition: Efficiency',
@@ -963,22 +800,6 @@ MICRO_MODULES = [{'id': 1,
                        '- **nudge**\n'
                        '- **ultimatum game**',
   'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 0**: Review Unit 4 and Game Theory\n- **Part 1:** Determine the difference between private goods, public goods, club goods, and common resources.\n- **Part 2:** Develop a model for positive and negative externalities.\n- **Part 3:** Model how governments respond to positive and negative externalities in private markets with taxes and subsidies.\n- **Part 4:** Use game theory to explore causal policy under real-world circumstances.\n- **Part 5:** Explore the cost-benefit analysis behind the decision to instal a traffic light.\n- **Part 6:** Apply what you have learned to a real-world policy simulation.\n- **Activity A:** Learn about Positive Externalities\n- **Activity B:** Research an Education Market\n- **Activity C:** Write a Policy Memo',
-  'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
-                      '\n'
-                      'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
-                      'introductory calculus, linear algebra, coding, simulation, or more rigorous '
-                      'mathematical proof. By the end of Tier 3, students can choose to:\n'
-                      '\n'
-                      '- Use calculus or integration to compute welfare areas under nonlinear '
-                      'externality curves.\n'
-                      '- Code Pigouvian tax, subsidy, cap-and-trade, and public-goods game '
-                      'simulations.\n'
-                      '- Use dynamic equations to represent path dependence, adjustment costs, and '
-                      'policy timing.\n'
-                      '- Apply rigorous mathematical and computational critique to what policy '
-                      'models can and cannot see.\n'
-                      '- Use dynamic models or simulations to compare Pigouvian policy, '
-                      'cap-and-trade, public provision, and behavioral nudges over time.',
   'materials': {'models': [{'label': 'Types of Goods', 'url': '?model=Types%20of%20Goods'},
                            {'label': 'Externalities and Pigouvian Policy',
                             'url': '?model=Externalities%20and%20Pigouvian%20Policy'},
