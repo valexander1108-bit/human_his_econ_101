@@ -1,6 +1,20 @@
 # apps/common.py
 from dataclasses import dataclass
+from string import ascii_lowercase
+
 import plotly.graph_objects as go
+
+
+def point_labels(count: int) -> list[str]:
+    """Label table rows and chart points a through z, then aa, ab, and so on."""
+    labels = []
+    for number in range(1, count + 1):
+        label = ""
+        while number:
+            number, letter = divmod(number - 1, len(ascii_lowercase))
+            label = ascii_lowercase[letter] + label
+        labels.append(label)
+    return labels
 
 @dataclass
 class Line:     # P = a + bQ
@@ -12,10 +26,10 @@ class Line:     # P = a + bQ
 GRID_STYLE = dict(showgrid=True, gridwidth=1, gridcolor="rgba(128,128,128,0.28)")
 
 def apply_grid(fig):
-    """Apply a neutral grid and transparent chart backgrounds."""
-    fig.update_xaxes(**GRID_STYLE, zeroline=False)
-    fig.update_yaxes(**GRID_STYLE, zeroline=False)
-    fig.update_layout(plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
+    """Keep axis titles and ticks legible across the course charts."""
+    fig.update_xaxes(**GRID_STYLE, zeroline=False, automargin=True, title_standoff=12, tickfont_size=13)
+    fig.update_yaxes(**GRID_STYLE, zeroline=False, automargin=True, title_standoff=12, tickfont_size=13)
+    fig.update_layout(font=dict(size=14), plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
     return fig
 
 def line_y(line: Line, q):
@@ -32,7 +46,8 @@ def intersect(d, s):
 def base_fig(xmax=100, ymax=100, x_title="Quantity (Q)", y_title="Price (P)"):
     fig = go.Figure()
     fig.update_layout(
-        margin=dict(l=40, r=20, t=20, b=40),
+        margin=dict(l=55, r=24, t=48, b=50),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
         xaxis_title=x_title, yaxis_title=y_title,
         xaxis=dict(range=[0, xmax], zeroline=False),
         yaxis=dict(range=[0, ymax], zeroline=False),
@@ -50,10 +65,10 @@ def add_line(fig, line: Line, name, q0=0, q1=100, dash=None):
     ))
     return fig
 
-def add_point(fig, q, p, label, *, color="#B38210", symbol="circle", position="top center"):
+def add_point(fig, q, p, label, *, text=None, color="#B38210", symbol="circle", position="top center", size=11):
     fig.add_scatter(
         x=[q], y=[p], mode="markers+text", name=label,
-        text=[label], textposition=position, cliponaxis=False,
-        marker=dict(size=11, color=color, symbol=symbol, line=dict(width=1, color="white")),
+        text=[label if text is None else text], textposition=position, cliponaxis=False,
+        marker=dict(size=size, color=color, symbol=symbol, line=dict(width=1, color="white")),
         hovertemplate="(%{x:,.2f}, %{y:,.2f})<extra>%{fullData.name}</extra>",
     )

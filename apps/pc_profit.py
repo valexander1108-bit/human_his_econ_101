@@ -1,1 +1,1 @@
-from apps.remaining_models import pc_profit_app as app
+from apps.competition import pc_profit_app as app

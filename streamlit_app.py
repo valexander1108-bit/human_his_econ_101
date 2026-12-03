@@ -74,6 +74,7 @@ MODULES = {
     ],
     MODULE_LABELS[4]: [
         "Price Elasticity",
+        "Point and Arc Elasticity",
         "Demand Elasticity and Total Revenue",
         "Surplus and Deadweight Loss",
         "Price Floor",
@@ -86,6 +87,7 @@ MODULES = {
         "Labor Market Policy",
         "Production Function and Marginal Product",
         "Derived Demand: MRP and VMP",
+        "Monopsony: Wages, MRP, and VMP",
     ],
     MODULE_LABELS[6]: [
         "Global GDP over Time",
@@ -104,10 +106,14 @@ MODULES = {
     MODULE_LABELS[10]: [
         "Perfect Competition: Profit Maximization",
         "Perfect Competition: Shutdown Point",
-        "Long-Run Equilibrium and Firm Exit",
-        "Monopoly and Monopolistic Competition",
+        "Long-Run Equilibrium: Entry and Exit",
+        "Monopoly: Profit Maximization",
+        "Monopoly vs. Perfect Competition: Efficiency",
     ],
-    MODULE_LABELS[11]: [],
+    MODULE_LABELS[11]: [
+        "Monopolistic Competition: Entry, Exit, and Zero Profit",
+        "Monopolistic Competition vs. Perfect Competition: Efficiency",
+    ],
     MODULE_LABELS[12]: [
         "Types of Goods",
         "Externalities and Pigouvian Policy",
@@ -150,6 +156,8 @@ MODEL_LINK_ALIASES = {
     "Government Intervention: Price Floor": "Price Floor",
     "Government Intervention: Price Ceiling": "Price Ceiling",
     "Derived Demand and VMP": "Derived Demand: MRP and VMP",
+    "Long-Run Equilibrium and Firm Exit": "Long-Run Equilibrium: Entry and Exit",
+    "Monopoly and Monopolistic Competition": "Monopoly: Profit Maximization",
     "Malthusian Trap and Demographic Transition": "Global GDP over Time",
     "Three Engines and the Great Divergence": "Global GDP over Time",
     "Poverty, GDP, and the Kuznets Curve": "Global GDP over Time",
@@ -211,6 +219,9 @@ def run_page(page_name: str):
     elif page_name == "Price Elasticity":
         from apps.price_elasticity import app as price_elasticity_app
         price_elasticity_app()
+    elif page_name == "Point and Arc Elasticity":
+        from apps.elasticity_point_arc import app as point_arc_app
+        point_arc_app()
     elif page_name == "Demand Elasticity and Total Revenue":
         from apps.elasticity_tr import app as etr_app; etr_app()
     elif page_name == "Surplus and Deadweight Loss":
@@ -234,6 +245,9 @@ def run_page(page_name: str):
         mrp_derived_demand_app()
     elif page_name == "Labor + Wage":
         from apps.labor import app as lab_app; lab_app()
+    elif page_name == "Monopsony: Wages, MRP, and VMP":
+        from apps.monopsony import app as monopsony_app
+        monopsony_app()
     elif page_name == "Labor Market Policy":
         from apps.priority_models import labor_policy_app; labor_policy_app()
     elif page_name == "Capital + Interest":
@@ -268,15 +282,24 @@ def run_page(page_name: str):
     elif page_name == "Cost of Production":
         from apps.remaining_models import cost_production_app; cost_production_app()
     elif page_name == "Perfect Competition: Profit Maximization":
-        from apps.remaining_models import pc_profit_app; pc_profit_app()
+        from apps.pc_profit import app as pc_profit_app; pc_profit_app()
     elif page_name == "Perfect Competition: Shutdown Point":
-        from apps.remaining_models import shutdown_app; shutdown_app()
-    elif page_name == "Long-Run Equilibrium and Firm Exit":
-        from apps.remaining_models import long_run_exit_app; long_run_exit_app()
+        from apps.shutdown_point import app as shutdown_app; shutdown_app()
+    elif page_name == "Long-Run Equilibrium: Entry and Exit":
+        from apps.long_run_exit import app as long_run_exit_app; long_run_exit_app()
     elif page_name == "Economies of Scale":
         from apps.remaining_models import economies_scale_app; economies_scale_app()
-    elif page_name == "Monopoly and Monopolistic Competition":
-        from apps.remaining_models import imperfect_competition_app; imperfect_competition_app()
+    elif page_name == "Monopoly: Profit Maximization":
+        from apps.imperfect_competition import app as monopoly_app; monopoly_app()
+    elif page_name == "Monopolistic Competition: Entry, Exit, and Zero Profit":
+        from apps.competition import monopolistic_competition_app
+        monopolistic_competition_app()
+    elif page_name in (
+        "Monopoly vs. Perfect Competition: Efficiency",
+        "Monopolistic Competition vs. Perfect Competition: Efficiency",
+    ):
+        from apps.competition import efficiency_app
+        efficiency_app(differentiated=page_name.startswith("Monopolistic Competition"))
     elif page_name == "Tax Incidence":
         from apps.remaining_models import tax_incidence_app; tax_incidence_app()
     else:

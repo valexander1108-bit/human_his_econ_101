@@ -1,7 +1,8 @@
 import streamlit as st
 import plotly.graph_objects as go
 
-from apps.common import Line, base_fig, add_point, intersect, line_y
+from apps.common import Line, base_fig, intersect, line_y
+from apps.market_common import add_guides, is_valid_point, market_bounds
 
 
 def add_full_span_line(fig, alpha, beta, *, name, xmin, xmax, ymin, ymax, width=3, dash=None, color=None):
@@ -108,7 +109,9 @@ def app():
         dwl_name = "DWL from over-production"
 
     # Figure
-    fig = base_fig(xmax=xmax, ymax=ymax, x_title="Quantity", y_title="Marginal benefit / cost")
+    outcomes = [(q_priv, p_priv), (q_soc, p_soc)] if show_social_curve else [(q_priv, p_priv)]
+    xmax, ymax = market_bounds(xmax, ymax, *outcomes)
+    fig = base_fig(xmax=xmax, ymax=ymax, x_title="Quantity (Q)", y_title="Marginal benefit or cost per unit")
     fig.update_xaxes(range=[xmin, xmax])
     fig.update_yaxes(range=[ymin, ymax])
 
@@ -129,14 +132,13 @@ def app():
 
     # Equilibria markers
     from math import isnan
-    if not (isnan(q_priv) or isnan(p_priv)):
-        add_point(fig, q_priv, p_priv, "Private equilibrium", color="#33658A", position="bottom center")
-        fig.add_shape(type="line", x0=q_priv, y0=0, x1=q_priv, y1=p_priv, line=dict(dash="dot", width=1))
-        fig.add_shape(type="line", x0=0, y0=p_priv, x1=q_priv, y1=p_priv, line=dict(dash="dot", width=1))
-    if show_social_curve and not (isnan(q_soc) or isnan(p_soc)):
-        add_point(fig, q_soc, p_soc, "Social optimum", symbol="diamond")
-        fig.add_shape(type="line", x0=q_soc, y0=0, x1=q_soc, y1=p_soc, line=dict(dash="dot", width=1, color="#2ca02c"))
-        fig.add_shape(type="line", x0=0, y0=p_soc, x1=q_soc, y1=p_soc, line=dict(dash="dot", width=1, color="#2ca02c"))
+    coincide = external_value == 0 and show_social_curve
+    if is_valid_point(q_priv, p_priv):
+        label = "Private equilibrium and social optimum" if coincide else "Private equilibrium"
+        add_guides(fig, q_priv, p_priv, label, point="a, b" if coincide else "a",
+                   reference=show_social_curve and not coincide, position="bottom left")
+    if show_social_curve and not coincide and is_valid_point(q_soc, p_soc):
+        add_guides(fig, q_soc, p_soc, "Social optimum", point="b")
 
     policy_needed = max(0.0, line_y(social_line, q_soc) - line_y(private_line, q_soc)) if not isnan(q_soc) else float("nan")
     total_policy_value = policy_needed * q_soc if policy_needed == policy_needed and not isnan(q_soc) else float("nan")

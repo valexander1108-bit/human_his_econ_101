@@ -111,10 +111,12 @@ def figure(show_points=False, show_dwl=False, show_sub=False, free=False, title=
         fig.add_trace(go.Scatter(x=[QS, QS], y=[PMB_AT_QS, PS], mode="lines+markers+text", line=dict(color=GREEN, width=4),
                                  text=["", "  subsidy = 14 = E"], textposition="middle right", name="Subsidy at Qs"))
     if show_points:
-        fig.add_trace(go.Scatter(x=[QM], y=[PM], mode="markers+text", marker=dict(size=11, color=NAVY),
-                                 text=["  (Qm, Pm)"], textposition="middle right", name="Market"))
-        fig.add_trace(go.Scatter(x=[QS], y=[PS], mode="markers+text", marker=dict(size=11, color=GOLD, symbol="diamond"),
-                                 text=["  (Qs, Ps)"], textposition="top left", name="Social optimum"))
+        fig.add_trace(go.Scatter(x=[QM], y=[PM], mode="markers+text",
+                                 marker=dict(size=14, color=NAVY, line=dict(color="white", width=1)),
+                                 text=["a · (Qm, Pm)"], textposition="bottom left", name="Market equilibrium"))
+        fig.add_trace(go.Scatter(x=[QS], y=[PS], mode="markers+text",
+                                 marker=dict(size=14, color=GOLD, symbol="diamond", line=dict(color="white", width=1)),
+                                 text=["b · (Qs, Ps)"], textposition="top right", name="Social optimum"))
     if free:
         fig.add_vline(x=QF, line=dict(color=RED, dash="dot"), annotation_text="Free tuition: PMB = 0")
         fig.add_trace(go.Scatter(x=[QS, QF, QF, QS], y=[PS, pmc(QF), smb(QF), PS], fill="toself",
@@ -122,11 +124,13 @@ def figure(show_points=False, show_dwl=False, show_sub=False, free=False, title=
                                  name="New deadweight loss (over-provision)"))
         fig.add_trace(go.Scatter(x=[QF, QF], y=[0, CITY_F], mode="lines", line=dict(color=RED, width=4),
                                  name="City pays the full cost at Q = 20"))
-    fig.update_layout(title=title, height=460, margin=dict(l=10, r=10, t=50, b=10), plot_bgcolor="white",
-                      xaxis_title="Q (thousands of students per year)", yaxis_title="P (hundreds of $ per student)",
-                      legend=dict(orientation="h", y=-0.25))
-    fig.update_xaxes(range=[0, 22], dtick=2, gridcolor="#eee")
-    fig.update_yaxes(range=[-5, 120], dtick=10, gridcolor="#eee")
+    fig.update_layout(title=title, height=510, margin=dict(l=55, r=24, t=54, b=96),
+                      plot_bgcolor="white", paper_bgcolor="white", font=dict(color=NAVY, size=14),
+                      xaxis_title="Enrollment Q (thousands of students per year)",
+                      yaxis_title="Benefit or cost P (hundreds of dollars per student)",
+                      legend=dict(orientation="h", y=-0.20, yanchor="top"))
+    fig.update_xaxes(range=[0, 22], dtick=2, gridcolor="#eee", automargin=True, title_standoff=12)
+    fig.update_yaxes(range=[-5, 120], dtick=10, gridcolor="#eee", automargin=True, title_standoff=12)
     return fig
 
 

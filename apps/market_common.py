@@ -14,7 +14,16 @@ PS_COLOR = "rgba(196, 154, 108, 0.30)"
 
 
 def is_valid_point(q, p):
-    return not (math.isnan(q) or math.isnan(p)) and q >= 0 and p >= 0
+    return math.isfinite(q) and math.isfinite(p) and q >= 0 and p >= 0
+
+
+def market_bounds(xmax, ymax, *points):
+    """Leave room for highlighted nonnegative outcomes without changing the model."""
+    for q, p in points:
+        if is_valid_point(q, p):
+            xmax = max(xmax, q * 1.1)
+            ymax = max(ymax, p * 1.1)
+    return xmax, ymax
 
 
 def quantity_at_price(line: Line, price):
@@ -42,13 +51,42 @@ def add_market_lines(fig, demand, supply, xmax, ymax):
 
 def add_price_line(fig, price, xmax, name="Price control"):
     fig.add_shape(type="line", x0=0, y0=price, x1=xmax, y1=price, line=dict(width=2, dash="dash", color=CONTROL_COLOR))
-    fig.add_annotation(x=xmax * 0.92, y=price, text=f"{name}: {price:.2f}", showarrow=False, yshift=12)
+    fig.add_annotation(x=xmax * 0.98, y=price, text=f"{name}: {price:.2f}", showarrow=False, yshift=12, xanchor="right")
 
 
-def add_guides(fig, q, p, label):
-    add_point(fig, q, p, label)
-    fig.add_shape(type="line", x0=q, y0=0, x1=q, y1=p, line=dict(dash="dot", width=1))
-    fig.add_shape(type="line", x0=0, y0=p, x1=q, y1=p, line=dict(dash="dot", width=1))
+def add_guides(fig, q, p, label, *, point="a", reference=False, position="top center"):
+    color = "#33658A" if reference else CONTROL_COLOR
+    add_point(fig, q, p, label, text=point, color=color,
+              symbol="circle-open" if reference else "diamond", position=position, size=14)
+    guide = dict(color="rgba(110,110,110,0.7)", dash="dot", width=1)
+    fig.add_shape(type="line", x0=q, y0=0, x1=q, y1=p, line=guide, layer="below")
+    fig.add_shape(type="line", x0=0, y0=p, x1=q, y1=p, line=guide, layer="below")
+
+
+def shift_figure(xmax, ymax, baseline, current, *, show_baseline, hide_d, hide_s, show_grid):
+    q0, p0 = intersect(*baseline)
+    q1, p1 = intersect(*current)
+    points = [(q0, p0), (q1, p1)] if show_baseline else [(q1, p1)]
+    xmax, ymax = market_bounds(xmax, ymax, *points)
+    fig = market_figure(xmax, ymax)
+    fig.update_xaxes(showgrid=show_grid)
+    fig.update_yaxes(showgrid=show_grid)
+    for original, shifted, name, color, hidden in zip(
+        baseline, current, ("Demand", "Supply"), (DEMAND_COLOR, SUPPLY_COLOR), (hide_d, hide_s),
+    ):
+        if hidden:
+            continue
+        if show_baseline and original != shifted:
+            add_full_span_line(fig, original.a, original.b, f"Original {name.lower()}", 0, xmax, 0, ymax,
+                               width=2, dash="dash", color=color)
+        add_full_span_line(fig, shifted.a, shifted.b, name, 0, xmax, 0, ymax, color=color)
+    same = show_baseline and math.isclose(q0, q1) and math.isclose(p0, p1)
+    if show_baseline and not same and is_valid_point(q0, p0):
+        add_guides(fig, q0, p0, "Original equilibrium", reference=True, position="bottom left")
+    if is_valid_point(q1, p1):
+        name = "Original and new equilibrium" if same else "New equilibrium"
+        add_guides(fig, q1, p1, name, point="a, b" if same else "b" if show_baseline else "a")
+    return fig
 
 
 def add_surplus_areas(fig, demand, supply, q, price, show_cs=True, show_ps=True, *,

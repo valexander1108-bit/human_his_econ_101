@@ -9,6 +9,7 @@ from apps.market_common import (
     add_surplus_areas,
     equilibrium,
     is_valid_point,
+    market_bounds,
     market_figure,
     market_inputs,
     quantity_at_price,
@@ -74,6 +75,8 @@ def app():
     show_surplus = left.toggle("Show consumer and producer surplus", value=True, key="trade_surplus")
     show_tariff_areas = right.toggle("Show tariff revenue and deadweight loss", value=True, key="trade_tariff_areas")
 
+    xmax, ymax = market_bounds(xmax, ymax, (q_eq, p_eq), (free_qd, world_price),
+                               (free_qs, world_price), (qd, domestic_price), (qs, domestic_price))
     fig = market_figure(xmax, ymax)
     cs, ps = add_surplus_areas(
         fig, demand, supply, qd, domestic_price,
@@ -105,10 +108,10 @@ def app():
         fig.add_hline(y=domestic_price, line=dict(dash="dash", color=CONTROL_COLOR),
                       annotation_text=f"Domestic price = {domestic_price:.2f}", annotation_position="top left")
     if abs(qs - qd) > 1e-9:
-        add_point(fig, qs, domestic_price, "Domestic production", color="#A4432C", symbol="square")
-        add_point(fig, qd, domestic_price, "Domestic consumption", color="#33658A", symbol="diamond",
+        add_point(fig, qs, domestic_price, "Domestic production", text="b", color="#A4432C", symbol="square")
+        add_point(fig, qd, domestic_price, "Domestic consumption", text="c", color="#33658A", symbol="diamond",
                   position="bottom center")
-    for quantity, label in ((qs, "Qs"), (qd, "Qd")):
+    for quantity, label in (((qs, "Qs"), (qd, "Qd")) if qs != qd else ((qs, "Qs = Qd"),)):
         fig.add_shape(type="line", x0=quantity, x1=quantity, y0=0, y1=domestic_price,
                       line=dict(dash="dot", width=1, color=CONTROL_COLOR))
         fig.add_annotation(x=quantity, y=0, text=label, showarrow=False,

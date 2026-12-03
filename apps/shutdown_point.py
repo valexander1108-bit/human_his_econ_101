@@ -1,1 +1,1 @@
-from apps.remaining_models import shutdown_app as app
+from apps.competition import shutdown_app as app

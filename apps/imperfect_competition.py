@@ -1,1 +1,1 @@
-from apps.remaining_models import imperfect_competition_app as app
+from apps.competition import monopoly_app as app

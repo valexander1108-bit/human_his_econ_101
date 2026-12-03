@@ -9,6 +9,7 @@ from apps.market_common import (
     add_surplus_areas,
     equilibrium,
     is_valid_point,
+    market_bounds,
     market_figure,
     market_inputs,
     quantity_at_price,
@@ -38,6 +39,10 @@ def app():
     market_price = ceiling_price if binding else p_eq
     shortage = max(qd - qs, 0.0) if binding else 0.0
 
+    points = [(q_eq, p_eq)]
+    if binding:
+        points.extend([(qs, ceiling_price), (qd, ceiling_price)])
+    xmax, ymax = market_bounds(xmax, ymax, *points)
     fig = market_figure(xmax, ymax)
     if show_surplus:
         add_surplus_areas(fig, demand, supply, q_traded, market_price)
@@ -49,8 +54,8 @@ def app():
     if binding:
         fig.add_shape(type="line", x0=qs, y0=0, x1=qs, y1=ceiling_price, line=dict(dash="dot", width=1))
         fig.add_shape(type="line", x0=qd, y0=0, x1=qd, y1=ceiling_price, line=dict(dash="dot", width=1))
-        add_point(fig, qs, ceiling_price, f"Qs = {qs:.1f}", color="#A4432C", symbol="square")
-        add_point(fig, qd, ceiling_price, f"Qd = {qd:.1f}", color="#33658A", symbol="diamond")
+        add_point(fig, qs, ceiling_price, "Quantity supplied at the control", text="b", color="#A4432C", symbol="square")
+        add_point(fig, qd, ceiling_price, "Quantity demanded at the control", text="c", color="#33658A", symbol="diamond")
 
     st.plotly_chart(fig, use_container_width=True, key="price_ceiling_chart")
 

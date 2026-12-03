@@ -134,7 +134,7 @@ def app(scenario=None, **params):
     bundles = bundle_schedule(
         [(base_M / base_px * fraction, None) for fraction in (0, 0.25, 0.5, 0.75, 1)],
         lambda x: (cur["M"] - cur["px"] * x) / cur["py"], classify,
-        key="budget_bundles", x_label=x_label, y_label=y_label,
+        title="Budget bundle table and inputs", key="budget_bundles", x_label=x_label, y_label=y_label,
     )
 
     # ---- Build plot ----

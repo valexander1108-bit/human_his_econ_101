@@ -266,6 +266,8 @@ MICRO_MODULES = [{'id': 1,
                        'Use these terms to prepare for the main objectives. Students should be able to define each term.\n'
                        '\n'
                        '- **elasticity**\n'
+                       '- **point elasticity**\n'
+                       '- **arc elasticity (midpoint method)**\n'
                        '- **total revenue**\n'
                        '- **income elasticity**\n'
                        '- **cross-price elasticity**\n'
@@ -276,7 +278,7 @@ MICRO_MODULES = [{'id': 1,
                        '- **price ceiling**\n'
                        '- **deadweight loss**\n'
                        '- **tax incidence**',
-  'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Define inelastic, elastic, unit elastic, and perfect elasticities using the formula for price elasticity of demand.\n- **Part 2:** Define total revenue and how the price elasticity of demand for a good influences a firm’s total revenue.\n- **Part 3:** Explore other applications of price elasticity of demand to make determinations between substitutes, complements, inferior and normal goods.\n- **Part 4:** Apply concepts of elasticity to producers and the law of supply.\n- **Part 5:** Articulate what market factors determine elasticity and explore how elasticity changes with growth.\n- **Part 1:** Review market price and market quantity and define the theory of market  equilibrium.\n- **Part 2:** Explore how to use surplus as a measure of welfare within a market.\n- **Part 3:** Understand the potential impact of government intervention within markets using price-floors and price-ceilings.\n- **Part 4:** Calculate deadweight loss to evaluate market inefficiencies when conditions for market equilibrium are not met.\n- **Part 5:** Understand the big picture of the market model with an online game.\n- **Part 6:** Extension of the Market Model: tax indices and market interactions between elasticity and surplus.',
+  'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Define inelastic, elastic, unit elastic, and perfect elasticities using the formula for price elasticity of demand. Compare point elasticity with arc elasticity and calculate arc elasticity using the midpoint formula.\n- **Part 2:** Define total revenue and how the price elasticity of demand for a good influences a firm’s total revenue.\n- **Part 3:** Explore other applications of price elasticity of demand to make determinations between substitutes, complements, inferior and normal goods.\n- **Part 4:** Apply concepts of elasticity to producers and the law of supply.\n- **Part 5:** Articulate what market factors determine elasticity and explore how elasticity changes with growth.\n- **Part 1:** Review market price and market quantity and define the theory of market  equilibrium.\n- **Part 2:** Explore how to use surplus as a measure of welfare within a market.\n- **Part 3:** Understand the potential impact of government intervention within markets using price-floors and price-ceilings.\n- **Part 4:** Calculate deadweight loss to evaluate market inefficiencies when conditions for market equilibrium are not met.\n- **Part 5:** Understand the big picture of the market model with an online game.\n- **Part 6:** Extension of the Market Model: tax indices and market interactions between elasticity and surplus.',
   'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
                       '\n'
                       'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
@@ -294,6 +296,8 @@ MICRO_MODULES = [{'id': 1,
                       '- Use calculus, integration, or code to compare linear and nonlinear '
                       'welfare, elasticity, and incidence results.',
   'materials': {'models': [{'label': 'Price Elasticity', 'url': '?model=Price%20Elasticity'},
+                           {'label': 'Point and Arc Elasticity',
+                            'url': '?model=Point%20and%20Arc%20Elasticity'},
                            {'label': 'Demand Elasticity and Total Revenue',
                             'url': '?model=Demand%20Elasticity%20and%20Total%20Revenue'},
                            {'label': 'Surplus and Deadweight Loss',
@@ -366,7 +370,7 @@ MICRO_MODULES = [{'id': 1,
  {'id': 5,
   'title': module_title(5),
   'short_desc': 'Product versus factor markets, MRP and VMP, land, labor, capital, rents, wages, interest, '
-                'and monopsony preview.',
+                'and monopsony.',
   'big_questions': '### Big Questions\n\n- How does Neoclassical economic theory explain income and resource distribution?\n- How is factor demand derived from the production decisions of firms?\n- How does marginal analysis help the firm derive their demand for labor?',
   'tier1_definitions': '#### Supporting Vocabulary (Tier 1)\n'
                        '\n'
@@ -382,7 +386,7 @@ MICRO_MODULES = [{'id': 1,
                        '- **loanable funds**\n'
                        '- **interest rate**\n'
                        '- **monopsony**',
-  'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Explore Neoclassical economic theory as a theory of income and resource distribution.\n- **Part 2:** Identify the factors of production and begin to explore how their demand is derived from the production decisions of firms.\n- **Part 4:** Develop a static supply and demand model for capital markets (availability of credit and interest rates) - analyze the impact of price floors and ceilings on interest rates.\n- **Part 3:** Develop a static supply and demand model for land rents - analyze the impact of inelastic land supply throughout history.\n- **Part 5:** Develop a static supply and demand model for labor and explore market determents of wages.\n- **Part 6:** Explore what shifts the supply and demand of labor.\n- **Part 7:** Explore how the firm uses marginal analysis to derive their demand for labor.',
+  'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Explore Neoclassical economic theory as a theory of income and resource distribution.\n- **Part 2:** Identify the factors of production and begin to explore how their demand is derived from the production decisions of firms.\n- **Part 4:** Use a loanable-funds model to explain how the marginal return on capital affects borrowing demand and how an interest rate ceiling can create a credit shortage.\n- **Part 3:** Develop a static supply and demand model for land rents - analyze the impact of inelastic land supply throughout history.\n- **Part 5:** Develop a static supply and demand model for labor and explore market determents of wages.\n- **Part 6:** Explore what shifts the supply and demand of labor.\n- **Part 7:** Explore how the firm uses marginal analysis to derive its demand for labor.\n- **Part 8:** Compare competitive hiring with monopsony and explain how employer power creates a gap between wages and MRP while product market power creates a gap between MRP and VMP.',
   'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
                       '\n'
                       'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
@@ -405,7 +409,9 @@ MICRO_MODULES = [{'id': 1,
                            {'label': 'Production Function and Marginal Product',
                             'url': '?model=Production%20Function%20and%20Marginal%20Product'},
                            {'label': 'Derived Demand: MRP and VMP',
-                            'url': '?model=Derived%20Demand%3A%20MRP%20and%20VMP'}],
+                            'url': '?model=Derived%20Demand%3A%20MRP%20and%20VMP'},
+                           {'label': 'Monopsony: Wages, MRP, and VMP',
+                            'url': '?model=Monopsony%3A%20Wages%2C%20MRP%2C%20and%20VMP'}],
                 'readings': [{'chapter': 4,
                               'label': 'OpenStax Ch 4: Labor and Financial Markets',
                               'url': 'https://openstax.org/books/principles-microeconomics-3e/pages/4-introduction-to-labor-and-financial-markets'},
@@ -793,10 +799,12 @@ MICRO_MODULES = [{'id': 1,
                             'url': '?model=Perfect%20Competition:%20Profit%20Maximization'},
                            {'label': 'Perfect Competition: Shutdown Point',
                             'url': '?model=Perfect%20Competition:%20Shutdown%20Point'},
-                           {'label': 'Long-Run Equilibrium and Firm Exit',
-                            'url': '?model=Long-Run%20Equilibrium%20and%20Firm%20Exit'},
-                           {'label': 'Monopoly and Monopolistic Competition',
-                            'url': '?model=Monopoly%20and%20Monopolistic%20Competition'}],
+                           {'label': 'Long-Run Equilibrium: Entry and Exit',
+                            'url': '?model=Long-Run%20Equilibrium%3A%20Entry%20and%20Exit'},
+                           {'label': 'Monopoly: Profit Maximization',
+                            'url': '?model=Monopoly%3A%20Profit%20Maximization'},
+                           {'label': 'Monopoly vs. Perfect Competition: Efficiency',
+                            'url': '?model=Monopoly%20vs.%20Perfect%20Competition%3A%20Efficiency'}],
                 'readings': [{'chapter': 8,
                               'label': 'OpenStax Ch 8: Perfect Competition',
                               'url': 'https://openstax.org/books/principles-microeconomics-3e/pages/8-introduction-to-perfect-competition'},
@@ -875,7 +883,10 @@ MICRO_MODULES = [{'id': 1,
                       '- Extend oligopoly models with Cournot or Bertrand algebra.\n'
                       '- Use matrix notation, mixed-strategy logic, or repeated-game simulations '
                       'to extend the game theory models.',
-  'materials': {'models': [],
+  'materials': {'models': [{'label': 'Monopolistic Competition: Entry, Exit, and Zero Profit',
+                            'url': '?model=Monopolistic%20Competition%3A%20Entry%2C%20Exit%2C%20and%20Zero%20Profit'},
+                           {'label': 'Monopolistic Competition vs. Perfect Competition: Efficiency',
+                            'url': '?model=Monopolistic%20Competition%20vs.%20Perfect%20Competition%3A%20Efficiency'}],
                 'readings': [{'chapter': 8,
                               'label': 'OpenStax Ch 8: Perfect Competition',
                               'url': 'https://openstax.org/books/principles-microeconomics-3e/pages/8-introduction-to-perfect-competition'},

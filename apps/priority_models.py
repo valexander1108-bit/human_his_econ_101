@@ -3,7 +3,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from apps.common import apply_grid
+from apps.common import add_point, apply_grid
+from apps.market_common import add_guides
 
 
 GREEN = "#1d511e"
@@ -122,34 +123,39 @@ def income_substitution_app():
 
 def labor_policy_app():
     st.subheader("Labor Market Policy")
+    st.caption("This model assumes competitive hiring. Labor demand is MRP, and workers' willingness to work determines supply.")
 
     policy = st.sidebar.selectbox("Policy", ["Minimum wage", "Payroll tax", "Wage subsidy"])
     demand_intercept = st.sidebar.slider("Labor demand intercept", 20.0, 150.0, 90.0, 5.0)
     demand_slope = st.sidebar.slider("Labor demand slope", 0.10, 2.00, 0.55, 0.05)
     supply_intercept = st.sidebar.slider("Labor supply intercept", 0.0, 80.0, 20.0, 2.0)
     supply_slope = st.sidebar.slider("Labor supply slope", 0.10, 2.00, 0.45, 0.05)
-    wedge = st.sidebar.slider("Policy wedge", 0.0, 50.0, 12.0, 1.0)
+    if policy == "Minimum wage":
+        floor = st.sidebar.slider("Statutory minimum wage", 0.0, 150.0, 53.0, 1.0)
+    else:
+        wedge = st.sidebar.slider(f"{policy} per unit of labor", 0.0, 50.0, 12.0, 1.0)
 
-    q_eq = (demand_intercept - supply_intercept) / (demand_slope + supply_slope)
+    slopes = demand_slope + supply_slope
+    q_eq = max(0.0, (demand_intercept - supply_intercept) / slopes)
     w_eq = demand_intercept - demand_slope * q_eq
 
     if policy == "Minimum wage":
-        wage = max(w_eq, wedge + w_eq * 0.8)
+        wage = max(w_eq, floor)
         qd = max((demand_intercept - wage) / demand_slope, 0)
         qs = max((wage - supply_intercept) / supply_slope, 0)
         q_trade = min(qd, qs)
         worker_wage = firm_cost = wage
-        label = f"unemployment = {max(qs - qd, 0):.1f}"
+        label = f"Excess labor supplied at the market wage = {max(qs - qd, 0):.1f} hours."
     elif policy == "Payroll tax":
-        q_trade = (demand_intercept - supply_intercept - wedge) / (demand_slope + supply_slope)
+        q_trade = max(0.0, (demand_intercept - supply_intercept - wedge) / slopes)
         firm_cost = demand_intercept - demand_slope * q_trade
         worker_wage = firm_cost - wedge
-        label = "tax incidence wedge"
+        label = "The payroll tax creates a gap between the cost to firms and the wage workers receive."
     else:
-        q_trade = (demand_intercept + wedge - supply_intercept) / (demand_slope + supply_slope)
+        q_trade = max(0.0, (demand_intercept + wedge - supply_intercept) / slopes)
         worker_wage = supply_intercept + supply_slope * q_trade
         firm_cost = worker_wage - wedge
-        label = "subsidy expands employment"
+        label = "The subsidy can expand employment by lowering firms' labor cost relative to what workers receive."
 
     xmax = max(120, q_eq * 1.08, q_trade * 1.08)
     if policy == "Minimum wage":
@@ -165,26 +171,26 @@ def labor_policy_app():
     if policy == "Wage subsidy":
         fig.add_trace(go.Scatter(x=q[demand + wedge >= 0], y=(demand + wedge)[demand + wedge >= 0], name="Demand incl. subsidy", line=dict(width=3, color=BLUE, dash="dash")))
     if policy == "Minimum wage":
-        fig.add_shape(type="line", x0=0, x1=xmax, y0=worker_wage, y1=worker_wage, line=dict(width=2, dash="dash", color=RED))
-    if q_eq >= 0:
-        fig.add_scatter(x=[q_eq], y=[w_eq], mode="markers+text", text=["Market"], textposition="bottom center",
-                        marker=dict(size=11, color=SAGE, symbol="circle-open"), name="Market equilibrium")
-    if q_trade >= 0:
-        fig.add_scatter(x=[q_trade], y=[worker_wage], mode="markers+text", text=["Worker wage"], textposition="top center",
-                        marker=dict(size=10, color=POINT), name="Worker wage")
+        fig.add_shape(type="line", x0=0, x1=xmax, y0=floor, y1=floor, line=dict(width=2, dash="dash", color=RED))
+    changed = abs(q_trade - q_eq) > 1e-9 or abs(worker_wage - w_eq) > 1e-9 or abs(firm_cost - w_eq) > 1e-9
+    if q_eq > 0:
+        add_guides(fig, q_eq, w_eq, "Market equilibrium", reference=changed, position="bottom left")
+    if q_trade > 0 and changed:
+        add_guides(fig, q_trade, worker_wage, "Worker wage after policy", point="b")
         if abs(firm_cost - worker_wage) > 1e-9:
-            fig.add_scatter(x=[q_trade], y=[firm_cost], mode="markers+text", text=["Firm cost"],
-                            textposition="bottom center", marker=dict(size=11, color=BLUE, symbol="diamond"),
-                            name="Firm labor cost")
+            add_point(fig, q_trade, firm_cost, "Firm labor cost", text="c", position="bottom center",
+                      color=BLUE, symbol="square")
     fig.update_xaxes(title="Labor hours / employment")
     fig.update_yaxes(title="Wage or labor cost")
     st.plotly_chart(finish(fig), use_container_width=True, key="labor_policy_chart")
 
     c1, c2, c3 = st.columns(3)
     c1.metric("Employment", f"{q_trade:.1f}")
-    c2.metric("Worker wage", f"{worker_wage:.2f}")
-    c3.metric("Firm labor cost", f"{firm_cost:.2f}")
+    c2.metric("Worker wage", f"{worker_wage:.2f}" if q_trade > 0 else "—")
+    c3.metric("Firm labor cost", f"{firm_cost:.2f}" if q_trade > 0 else "—")
     st.caption(label)
+    if q_trade == 0:
+        st.info("No labor is hired at these settings.")
 
     if st.toggle("Full analysis", value=False, key="labor_policy_analysis"):
         st.markdown(

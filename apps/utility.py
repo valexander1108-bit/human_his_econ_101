@@ -28,7 +28,11 @@ def app():
         y_vals = (u / (x_vals ** alpha)) ** (1 / (1 - alpha))
         visible = y_vals <= ymax
         fig.add_trace(go.Scatter(x=x_vals[visible], y=y_vals[visible], mode="lines", name=f"U={u:.1f}", line=dict(width=3 if scale == 1 else 2, dash=None if scale == 1 else "dash")))
-    fig.add_trace(go.Scatter(x=[x0], y=[y0], mode="markers+text", name="Chosen bundle", text=[f"U={u0:.1f}"], textposition="top center", marker=dict(size=12, color="#B38210")))
+    fig.add_scatter(
+        x=[x0], y=[y0], mode="markers+text", name="Chosen bundle", text=["a"],
+        textposition="top center", marker=dict(size=12, color="#B38210"),
+        hovertemplate="X=%{x}<br>Y=%{y}<br>" + f"U={u0:.1f}<extra>Chosen bundle</extra>",
+    )
     fig.update_xaxes(range=[0, xmax], title="Good X")
     fig.update_yaxes(range=[0, ymax], title="Good Y")
     fig.update_layout(height=540, legend=dict(orientation="h", y=1.04, x=0), margin=dict(l=40, r=20, t=20, b=40))

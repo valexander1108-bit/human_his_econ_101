@@ -4,7 +4,6 @@ import plotly.graph_objects as go
 
 DEMAND_COLOR = "#1d511e"
 SUPPLY_COLOR = "#6C7A61"
-CURVE_COLOR = "#C49A6C"
 POINT_COLOR = "#B38210"
 TANGENT_COLOR = "#563b19"
 TR_COLOR = "#33658A"
@@ -45,19 +44,9 @@ def isoelastic_demand_price(anchor_q, anchor_p, elasticity, q):
     return anchor_p * (q / anchor_q) ** (-1.0 / elasticity)
 
 
-def isoelastic_supply_price(anchor_q, anchor_p, elasticity, q):
-    q = np.maximum(q, 1e-9)
-    return anchor_p * (q / anchor_q) ** (1.0 / elasticity)
-
-
 def isoelastic_demand_slope(anchor_q, anchor_p, elasticity, q):
     p = isoelastic_demand_price(anchor_q, anchor_p, elasticity, q)
     return -p / (elasticity * q)
-
-
-def isoelastic_supply_slope(anchor_q, anchor_p, elasticity, q):
-    p = isoelastic_supply_price(anchor_q, anchor_p, elasticity, q)
-    return p / (elasticity * q)
 
 
 def add_tangent(fig, q0, p0, slope, xmax, name):

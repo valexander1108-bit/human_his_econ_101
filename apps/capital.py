@@ -54,24 +54,36 @@ def controls():
         return {"key": key, "on_change": focus_control, "args": (name,)}
 
     with st.sidebar:
-        st.markdown("**Firm investment demand**")
+        st.markdown("**Demand for funds · marginal return on capital**")
         technology = st.slider(
-            "Productivity shock to MRPₖ (pp)", -4.0, 6.0, step=0.5,
+            "Productivity shock · marginal return (pp)", -4.0, 6.0, step=0.5,
+            help="Changes the gross annual marginal return per dollar invested. A higher return shifts borrowing demand up.",
             **widget_options("technology"),
         )
         corporate_tax = st.slider(
             "Corporate tax on capital returns (%)", 0, 40, step=1,
+            help="A higher tax lowers the marginal return firms keep and reduces their willingness to pay for funds.",
             **widget_options("corporate_tax"),
         )
 
         st.markdown("**Household saving supply**")
-        patience = st.slider("Household patience", 0, 100, step=1, **widget_options("patience"))
+        patience = st.slider(
+            "Household patience · willingness to save", 0, 100, step=1,
+            help="More patient households supply more savings at a given rate, shifting supply.",
+            **widget_options("patience"),
+        )
         savings_tax = st.slider(
-            "Tax on saving returns (%)", 0, 50, step=1, **widget_options("savings_tax"),
+            "Tax on saving returns (%)", 0, 50, step=1,
+            help="In this model, a higher tax raises the quoted return households require to supply a given amount.",
+            **widget_options("savings_tax"),
         )
 
         st.markdown("**Risk and market frictions**")
-        risk = st.slider("Default risk premium (pp)", 0.0, 6.0, step=0.25, **widget_options("risk"))
+        risk = st.slider(
+            "Credit spread · borrowing rate minus saving rate (pp)", 0.0, 6.0, step=0.25,
+            help="Adds a wedge between the two rates. The model treats the spread as an intermediary charge.",
+            **widget_options("risk"),
+        )
         ceiling_enabled = st.toggle("Apply an interest rate ceiling", **widget_options("ceiling_enabled"))
         ceiling = st.slider(
             "Ceiling on the borrowing rate (%)", 1.0, 15.0, step=0.25,
@@ -94,7 +106,7 @@ def economic_intuition(technology, corporate_tax, patience, savings_tax, risk, c
     explanations = {
         "technology": (
             f"The technology shock is {technology:+.1f} percentage points. Higher productivity raises "
-            "the marginal revenue product of capital, so firms want to borrow more at each real interest rate."
+            "the annual return derived from the marginal revenue product of capital, so firms want to borrow more at each real interest rate."
         ),
         "corporate_tax": (
             f"The corporate tax rate is {corporate_tax}%. A higher tax lowers firms' after-tax returns "
@@ -124,7 +136,11 @@ def economic_intuition(technology, corporate_tax, patience, savings_tax, risk, c
 
 def app():
     st.subheader("Capital + Interest")
-    st.caption("Adjust firm investment demand and household saving supply in the market for loanable funds.")
+    st.markdown(
+        "Firms borrow to finance physical capital. **MRPₖ** is the extra revenue from another unit of physical capital. "
+        "The graph shows **loanable funds**. Its demand curve expresses the annual marginal return from investment "
+        "as a percentage per dollar invested, so firms can compare it with the real borrowing rate."
+    )
 
     scenario_columns = st.columns(4)
     for column, (label, name, value) in zip(scenario_columns, PRESETS):
@@ -132,8 +148,8 @@ def app():
     scenario_columns[-1].button("Reset to Baseline", key="capital_reset", on_click=load_scenario)
 
     technology, corporate_tax, patience, savings_tax, risk, ceiling = controls()
-    # The taxes shift the curves at fixed slopes. The risk premium is a separate rate wedge.
-    demand = Line((16 + technology) * (1 - corporate_tax / 100), -0.06)
+    after_tax_share = 1 - corporate_tax / 100
+    demand = Line((16 + technology) * after_tax_share, -0.08 * after_tax_share)
     supply = Line(2 - 0.02 * (patience - 50) + 0.06 * (savings_tax - 20), 0.04)
     efficient_q, efficient_rate = equilibrium(demand, supply)
 
@@ -157,8 +173,8 @@ def app():
     xmax = max(260.0, 1.08 * (market_q + shortage))
     ymax = 24.0
     fig = market_figure(xmax, ymax)
-    fig.update_xaxes(title="Quantity of Capital / Loanable Funds (Q, $ millions)")
-    fig.update_yaxes(title="Real Interest Rate / Cost of Capital (r, % per year)",
+    fig.update_xaxes(title="Loanable Funds (Q, $ millions)")
+    fig.update_yaxes(title="Real Interest Rate or Marginal Return (% per year)",
                      ticksuffix="%", range=[min(0, saver_rate - 0.5), ymax])
 
     borrower_surplus, saver_surplus = add_surplus_areas(
@@ -168,29 +184,29 @@ def app():
     deadweight_loss = add_dwl(fig, demand, supply, market_q, efficient_q, show=efficient_q - market_q > 1e-9)
 
     for curve, label, color in (
-        (demand, "Demand for capital (D)", DEMAND_COLOR),
-        (supply, "Supply of capital (S)", SUPPLY_COLOR),
+        (demand, "Investment demand · after-tax marginal return", DEMAND_COLOR),
+        (supply, "Supply of funds · household saving", SUPPLY_COLOR),
     ):
         fig.add_scatter(
             x=[0, xmax], y=[curve.a, line_y(curve, xmax)], mode="lines",
             name=label, line=dict(color=color, width=3),
             hovertemplate="Q = $%{x:.2f}M<br>r = %{y:.2f}%<extra>%{fullData.name}</extra>",
         )
-    add_guides(fig, efficient_q, efficient_rate, "r* and Q*")
-    fig.data[-1].name = "Equilibrium (r*, Q*)"
+    add_guides(fig, efficient_q, efficient_rate, "Equilibrium (r*, Q*)")
     if ceiling is not None:
         add_price_line(fig, ceiling, xmax, "Rate ceiling (%)")
     if risk > 0 or ceiling_binds:
-        rate_markers = [(borrower_rate, "Borrowing rate", "top center")]
+        rate_markers = [("b", borrower_rate, "Borrowing rate", "top center")]
         if risk > 0:
-            rate_markers.append((saver_rate, "Saving rate", "bottom center"))
+            rate_markers.append(("c", saver_rate, "Saving rate", "bottom center"))
             fig.add_shape(type="line", x0=market_q, x1=market_q, y0=saver_rate, y1=borrower_rate,
                           line=dict(color=CONTROL_COLOR, width=3))
-        for rate, label, position in rate_markers:
+        for point, rate, label, position in rate_markers:
             fig.add_scatter(
                 x=[market_q], y=[rate],
-                text=[f"{rate:.2f}%"], textposition=position, mode="markers+text",
+                text=[point], textposition=position, mode="markers+text",
                 name=label, marker=dict(color=CONTROL_COLOR, size=9),
+                hovertemplate="Q = $%{x:.2f}M<br>r = %{y:.2f}%<extra>%{fullData.name}</extra>",
             )
         fig.add_vline(x=market_q, line=dict(color=CONTROL_COLOR, dash="dot", width=1))
     if ceiling_binds and shortage > 0:
@@ -214,6 +230,14 @@ def app():
     d.metric("Deadweight loss", millions(deadweight_loss / 100))
     if ceiling is not None:
         st.metric("Capital shortage", millions(shortage))
+    if market_q > 0 and ceiling_binds:
+        return_on_last_loan = line_y(demand, market_q)
+        st.caption(
+            f"The last funded project returns {return_on_last_loan:.2f}% after tax, above the capped borrowing "
+            f"rate of {borrower_rate:.2f}%. The amount households are willing to lend limits investment."
+        )
+    elif market_q > 0:
+        st.caption(f"The last funded project earns {borrower_rate:.2f}% after tax, equal to the borrowing rate. Households receive the saving rate.")
     if market_q == 0:
         st.caption("No funds are lent at the displayed borrowing and saving rates.")
 
@@ -221,7 +245,9 @@ def app():
         st.markdown(
             "Borrower surplus lies between demand and the borrowing rate. Saver surplus lies between the "
             "saving rate and supply. Both areas use actual funds lent and are expressed in millions of dollars "
-            "per year. The model treats the premium on funded loans as a payment to intermediaries. "
-            "Deadweight loss is the surplus lost on loans that no longer happen. When a ceiling rations "
+            "per year. Investment returns are expressed per dollar of capital, with depreciation and other costs held fixed. "
+            "The model counts the spread on funded loans as a transfer to intermediaries. "
+            "Deadweight loss measures forgone trades relative to point a, with the tax settings held fixed. "
+            "When a ceiling rations "
             "funds, the model assumes that borrowers with the highest returns receive them first."
         )

@@ -55,7 +55,7 @@ def app(scenario=None, **params):
     bundles = bundle_schedule(
         params.get("points") or [(a * fraction, None) for fraction in (0, 0.25, 0.5, 0.75, 1)],
         lambda x: y_on_ppf(x, a_shift, b_shift, k), classify,
-        key="ppc_bundles", x_label=x_label, y_label=y_label,
+        title="PPC bundle table and inputs", key="ppc_bundles", x_label=x_label, y_label=y_label,
     )
 
     fig = go.Figure()

@@ -6,14 +6,11 @@ import streamlit as st
 
 from apps.common import apply_grid
 from apps.elasticity_common import (
-    CURVE_COLOR,
     DEMAND_COLOR,
     POINT_COLOR,
     TR_COLOR,
     demand_price,
     elasticity_label,
-    isoelastic_demand_price,
-    isoelastic_demand_slope,
     linear_demand_elasticity,
 )
 
@@ -23,13 +20,6 @@ def app():
 
     xmax = st.sidebar.number_input("Max Q", 20, 1000, 120, 10, key="etr_xmax")
     ymax = st.sidebar.number_input("Max P", 20, 1000, 120, 10, key="etr_ymax")
-    curved = st.sidebar.toggle(
-        "Curved demand",
-        value=False,
-        help="Compare total revenue under linear demand or fixed isoelastic demand.",
-        key="etr_curved",
-    )
-
     st.sidebar.markdown("**Linear demand**")
     alpha = st.sidebar.number_input("Price intercept", min_value=1.0, value=100.0, step=5.0, key="etr_alpha")
     beta = st.sidebar.number_input(
@@ -41,29 +31,15 @@ def app():
         key="etr_beta",
     )
 
-    q_min = max(0.01, xmax * 0.01)
-    q_values = np.linspace(q_min, xmax, 500)
-
-    if curved:
-        st.sidebar.markdown("**Curved demand**")
-        anchor_q = st.sidebar.slider("Curve anchor Q", 1.0, float(xmax), min(50.0, float(xmax)), 1.0)
-        anchor_p = st.sidebar.slider("Curve anchor P", 1.0, float(ymax), min(50.0, float(ymax)), 1.0)
-        curve_elasticity = st.sidebar.slider("Curve elasticity", 0.20, 5.00, 1.00, 0.05)
-        q0 = st.sidebar.slider("Highlighted Q", 1.0, float(xmax), min(anchor_q, float(xmax)), 1.0)
-        prices = isoelastic_demand_price(anchor_q, anchor_p, curve_elasticity, q_values)
-        p0 = float(isoelastic_demand_price(anchor_q, anchor_p, curve_elasticity, q0))
-        point_elasticity = curve_elasticity
-        slope_at_point = float(isoelastic_demand_slope(anchor_q, anchor_p, curve_elasticity, q0))
-        curve_name = "Fixed curved demand"
-    else:
-        max_linear_q = max(alpha / beta, 1.0)
-        q0 = st.sidebar.slider("Highlighted Q", 1.0, float(min(xmax, max_linear_q)), min(50.0, float(min(xmax, max_linear_q))), 1.0)
-        prices = demand_price(alpha, beta, q_values)
-        p0 = float(demand_price(alpha, beta, q0))
-        point_elasticity = linear_demand_elasticity(alpha, beta, q0)
-        slope_at_point = -beta
-        curve_name = "Linear demand"
-
+    q_max = min(float(xmax), alpha / beta)
+    q_min = min(1.0, q_max / 10)
+    q0 = st.sidebar.slider(
+        "Highlighted Q", q_min, q_max, min(50.0, q_max), min(1.0, q_max / 20),
+    )
+    q_values = np.linspace(0, q_max, 500)
+    prices = demand_price(alpha, beta, q_values)
+    p0 = max(0.0, demand_price(alpha, beta, q0))
+    point_elasticity = linear_demand_elasticity(alpha, beta, q0)
     visible = (prices >= 0) & (prices <= ymax * 1.3)
     tr_values = q_values * prices
     tr0 = q0 * p0
@@ -80,8 +56,8 @@ def app():
             x=q_values[visible],
             y=prices[visible],
             mode="lines",
-            name=curve_name,
-            line=dict(width=4 if curved else 3, color=CURVE_COLOR if curved else DEMAND_COLOR),
+            name="Linear demand",
+            line=dict(width=3, color=DEMAND_COLOR),
             hovertemplate="Q=%{x:.2f}<br>P=%{y:.2f}<extra></extra>",
         ),
         row=1,
@@ -107,10 +83,10 @@ def app():
             y=[p0],
             mode="markers+text",
             name="Demand point",
-            text=[f"E={point_elasticity:.2f}"],
+            text=["a"],
             textposition="top center",
             marker=dict(size=12, color=POINT_COLOR, line=dict(width=1, color="white")),
-            hovertemplate="Q=%{x:.2f}<br>P=%{y:.2f}<extra></extra>",
+            hovertemplate="Q=%{x:.2f}<br>P=%{y:.2f}<br>" + f"E={point_elasticity:.2f}<extra>Point a</extra>",
         ),
         row=1,
         col=1,
@@ -133,10 +109,10 @@ def app():
             y=[tr0],
             mode="markers+text",
             name="Current TR",
-            text=[f"TR={tr0:.0f}"],
+            text=["a"],
             textposition="top center",
             marker=dict(size=12, color=POINT_COLOR, line=dict(width=1, color="white")),
-            hovertemplate="Q=%{x:.2f}<br>TR=%{y:.2f}<extra></extra>",
+            hovertemplate="Q=%{x:.2f}<br>TR=%{y:.2f}<extra>Point a</extra>",
         ),
         row=1,
         col=2,
@@ -158,23 +134,17 @@ def app():
     c4.metric("Elasticity", f"{point_elasticity:.2f}", elasticity_label(point_elasticity))
 
     rows = []
-    for q in [max(q0 - 10, q_min), q0, min(q0 + 10, xmax)]:
-        if curved:
-            p = float(isoelastic_demand_price(anchor_q, anchor_p, curve_elasticity, q))
-            elasticity = curve_elasticity
-            slope = float(isoelastic_demand_slope(anchor_q, anchor_p, curve_elasticity, q))
-        else:
-            p = float(demand_price(alpha, beta, q))
-            if p <= 0:
-                continue
-            elasticity = linear_demand_elasticity(alpha, beta, q)
-            slope = -beta
+    for q in [max(q0 - 10, q_min), q0, min(q0 + 10, q_max)]:
+        p = float(demand_price(alpha, beta, q))
+        if p < 0:
+            continue
+        elasticity = linear_demand_elasticity(alpha, beta, q)
         rows.append(
             {
                 "Q": round(float(q), 2),
                 "P": round(float(p), 2),
                 "TR": round(float(q * p), 2),
-                "slope dP/dQ": round(float(slope), 3),
+                "slope dP/dQ": round(-beta, 3),
                 "elasticity": round(float(elasticity), 3),
             }
         )
@@ -183,4 +153,4 @@ def app():
     show_math = st.toggle("Advanced (show equations)", value=False, key="elasticity_tr_adv")
     if show_math:
         st.latex(r"TR = P \times Q")
-        st.caption("For linear demand, total revenue rises until unit elasticity and then falls. For isoelastic demand, revenue follows the fixed elasticity setting.")
+        st.caption("For linear demand, total revenue rises until unit elasticity and then falls.")

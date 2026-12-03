@@ -10,6 +10,7 @@ from apps.market_common import (
     add_surplus_areas,
     equilibrium,
     is_valid_point,
+    market_bounds,
     market_figure,
     market_inputs,
     quantity_at_price,
@@ -83,6 +84,7 @@ def app():
     show_ps = c2.toggle("Show producer surplus", value=True, key="surplus_ps")
     show_dwl = c3.toggle("Show deadweight loss", value=True, key="surplus_dwl")
 
+    xmax, ymax = market_bounds(xmax, ymax, (q_eq, p_eq), (q_traded, buyer_price))
     fig = market_figure(xmax, ymax)
     cs, ps = add_surplus_areas(fig, demand, supply, q_traded, buyer_price,
                                show_cs=show_cs, show_ps=show_ps, seller_price=seller_price)
@@ -95,9 +97,9 @@ def app():
         fig.add_vline(x=q_traded, line=dict(dash="dot", width=1, color=CONTROL_COLOR),
                       annotation_text=f"Traded Q = {q_traded:.1f}", annotation_position="bottom right")
         label = "Buyer price" if tax > 0 else "Actual trade"
-        add_point(fig, q_traded, buyer_price, label, color="#33658A", symbol="diamond")
+        add_point(fig, q_traded, buyer_price, label, text="b", color="#33658A", symbol="diamond")
     if tax > 0 and q_traded > 0:
-        add_point(fig, q_traded, seller_price, "Seller price", color="#A4432C", position="bottom center")
+        add_point(fig, q_traded, seller_price, "Seller price", text="c", color="#A4432C", position="bottom center")
         fig.add_shape(type="line", x0=q_traded, x1=q_traded, y0=seller_price, y1=buyer_price,
                       line=dict(width=3, color=CONTROL_COLOR))
         fig.add_annotation(x=q_traded, y=(buyer_price + seller_price) / 2,
