@@ -21,6 +21,7 @@ import streamlit as st
 # Instructor settings
 # ---------------------------------------------------------------------------
 CATTO_URL = "https://www.ccp.edu/admission-aid/paying-college/scholarships/octavius-catto-scholarship"
+DESMOS_URL = "https://www.desmos.com/calculator"
 PACKET_PAGE = "?view=syllabus&open_module=12"
 REIGART_URL = ""   # optional: a link to a full scan of the Reigart 1835 report
 
@@ -305,6 +306,7 @@ Policy Research Group to support its decision. Your hypothesis is already in you
     # ===================================================================== B.2
     elif page == PAGES[2]:
         role_box(role, 2, "This page is for the quantitative strand (Project Manager, Analyst I, Analyst II).")
+        st.link_button("Open Desmos Graphing Calculator", DESMOS_URL)
         e1, e2, e3 = st.columns(3)
         e1.markdown("<div class='catto-lab-eq'><b>Equation A · PMB</b><br>100 − 5Q</div>", unsafe_allow_html=True)
         e2.markdown("<div class='catto-lab-eq'><b>Equation B · PMC</b><br>16 + 2Q</div>", unsafe_allow_html=True)
@@ -316,7 +318,7 @@ Policy Research Group to support its decision. Your hypothesis is already in you
                                         "Step 5 · Subsidy, DWL, budget", "Step 6 · Graph to scale"])
         with s12:
             st.markdown("Market equilibrium without the externality is where **PMB = PMC**.\n\n"
-                        "**Method 1 · Graph in Desmos (Analyst II):** at [desmos.com/calculator](https://www.desmos.com/calculator), "
+                        f"**Method 1 · Graph in Desmos (Analyst II):** at [desmos.com/calculator]({DESMOS_URL}), "
                         "type `y = 100 - 5x` and `y = 16 + 2x`. Label your axes (wrench icon) and **color-code** your lines; click the intersection.\n\n"
                         "**Method 2 · Compute with algebra (Analyst I):** set Equation A equal to Equation B and solve 100 − 5Q = 16 + 2Q, then Pm = PMB(Qm).\n\n"
                         "📸 Be sure to take a screenshot to include in your policy brief.")

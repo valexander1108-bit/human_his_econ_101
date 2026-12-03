@@ -270,7 +270,7 @@ def timeline_app(MODULES=None, ALL_PAGES=None):
 
     with left:
         st.markdown(
-            f"### Historical Map "
+            f"### Scenario Map "
             f"from **{pretty_year(year_min)}** to **{pretty_year(year_max)}**"
         )
         st.caption(f"{len(f)} scenario(s) shown.")

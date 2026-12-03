@@ -125,7 +125,7 @@ ALL_PAGES = [p for arr in MODULES.values() for p in arr]
 
 # ---------- Session defaults ----------
 DEFAULTS = {
-    "mode": "Home",                   # "Home" | "Course Syllabus" | "Historical Map" | "Economic Models"
+    "mode": "Home",                   # "Home" | "Course Syllabus" | "Scenario Map" | "Economic Models"
     "current_page": ALL_PAGES[0],
 }
 for k, v in DEFAULTS.items():
@@ -135,6 +135,11 @@ for k, v in DEFAULTS.items():
 if "mode_sync_needed" not in st.session_state:
     st.session_state["mode_sync_needed"] = False
 
+# Carry the renamed mode forward for sessions already on the map.
+if st.session_state["mode"] == "Historical Map":
+    st.session_state["mode"] = "Scenario Map"
+    st.session_state["mode_sync_needed"] = True
+
 # Honor deep links like ?model=Budget%20Constraint or ?view=syllabus.
 # Query params are processed once per URL state so they do not keep
 # overriding the sidebar mode selector after initial navigation.
@@ -142,7 +147,7 @@ params = st.query_params
 VIEW_MODES = {
     "home": "Home",
     "syllabus": "Course Syllabus",
-    "map": "Historical Map",
+    "map": "Scenario Map",
     "models": "Economic Models",
 }
 ELASTICITY_LINK_MODES = {
@@ -330,12 +335,12 @@ def render_home():
             st.query_params.clear()
 
     with col2:
-        st.markdown("### 2. Historical Map")
+        st.markdown("### 2. Scenario Map")
         st.write(""" A global, interactive way to see how microeconomic ideas show up in:
    - Ancient and modern societies  
    - Real policies, institutions, and lived experience""")
-        if st.button("Go to Historical Map"):
-            st.session_state["mode"] = "Historical Map"
+        if st.button("Go to Scenario Map"):
+            st.session_state["mode"] = "Scenario Map"
             st.session_state["mode_sync_needed"] = True
             st.session_state["syllabus_open_module"] = None
             st.session_state["last_query_nav"] = None
@@ -363,12 +368,18 @@ Prof. Velazquez grew up in South Jersey, graduated from Saint Joseph's Universit
 
 After teaching Special Education and Math in West Philadelphia for three years, Prof. Velazquez moved into personal finance, working as a tax specialist with H&R Block and as a financial specialist with ECS, a community-based nonprofit focused on ending intergenerational poverty for BIPOC communities.
     """)
+    st.markdown("#### AI Disclosure")
+    st.markdown(
+        "I used generative AI to help draft and revise parts of this course site and to build and test some "
+        "of the interactive models. I am responsible for the course content and teaching decisions. "
+        "For your own use of AI, follow the instructions for each assignment."
+    )
 
 # ---------- Sidebar ----------
 with st.sidebar:
     st.subheader("Mode Selector")
 
-    mode_options = ["Home", "Course Syllabus", "Historical Map", "Economic Models"]
+    mode_options = ["Home", "Course Syllabus", "Scenario Map", "Economic Models"]
     mode = st.radio(
         "How would you like to explore economics?",
         mode_options,
@@ -408,7 +419,7 @@ elif mode == "Course Syllabus":
     from pages.course_syllabus import app as syllabus_app
     syllabus_app()
 
-elif mode == "Historical Map":
+elif mode == "Scenario Map":
     from pages.explore_map_timeline import timeline_app
     timeline_app(MODULES, ALL_PAGES)
 
