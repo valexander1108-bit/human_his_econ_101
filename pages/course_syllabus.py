@@ -28,7 +28,7 @@ def render_module_summary(module: dict):
 
 def render_course_header(): 
     st.title("ECON 101: Introduction to Microeconomics")
-    st.subheader("Choices, Markets, and Institutions")
+    st.subheader("Choices, Markets and Institutions")
     st.markdown("---")
     st.markdown("## Overview")
     st.markdown("""_ECON 101_ introduces the foundational tools economists use to analyze how individuals and firms make decisions under constraints, and how different institutional and historical environments have shaped and continue to shape these decisions.""")
