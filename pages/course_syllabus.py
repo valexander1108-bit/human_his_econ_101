@@ -28,7 +28,7 @@ def render_module_summary(module: dict):
 
 def render_course_header(): 
     st.title("ECON 101: Introduction to Microeconomics")
-    st.subheader("Choices, Markets, and Institutions in Time and Space")
+    st.subheader("Choices, Markets, and Institutions")
     st.markdown("---")
     st.markdown("## Overview")
     st.markdown("""_ECON 101_ introduces the foundational tools economists use to analyze how individuals and firms make decisions under constraints, and how different institutional and historical environments have shaped and continue to shape these decisions.""")
@@ -478,3 +478,9 @@ Behavioral health is a key part of your overall well-being. A brief screening is
     st.markdown("## Modules")
     for module in MICRO_MODULES:
         render_module_block(module, open_module_id)
+
+    st.info(
+        "Some module content on this site is still under development. "
+        "All final course assignments, dates, and content are posted in Canvas. "
+        "Please confirm these details with your professor."
+    )
