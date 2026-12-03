@@ -20,6 +20,8 @@ import streamlit as st
 # ---------------------------------------------------------------------------
 # Instructor settings
 # ---------------------------------------------------------------------------
+CATTO_URL = "https://www.ccp.edu/admission-aid/paying-college/scholarships/octavius-catto-scholarship"
+PACKET_PAGE = "?view=syllabus&open_module=12"
 REIGART_URL = ""   # optional: a link to a full scan of the Reigart 1835 report
 
 # Archive photographs (American Philosophical Society). Keep the reigart_archive/ folder next to this file.
@@ -135,13 +137,6 @@ def figure(show_points=False, show_dwl=False, show_sub=False, free=False, title=
 
 
 def app():
-    st.markdown(f"""<style>
-.catto-lab-banner {{background:{NAVY};color:white;padding:14px 18px;border-radius:6px;margin-bottom:10px}}
-.catto-lab-banner h2 {{margin:0;font-size:1.35rem}} .catto-lab-banner p {{margin:3px 0 0 0;opacity:.9}}
-.catto-lab-rolebox {{border-left:6px solid {GOLD};background:#FBF3E4;color:#1C2B4A;padding:10px 14px;border-radius:4px;margin:6px 0 12px 0}}
-.catto-lab-eq {{font-family:'Courier New',monospace;font-size:1.05rem;background:#F5F0E8;color:#1C2B4A;padding:10px 14px;border-radius:4px}}
-</style>""", unsafe_allow_html=True)
-
     # keep entries alive when switching pages (widgets whose keys start with p_)
     for _k in list(st.session_state.keys()):
         if _k.startswith("p_"):
@@ -163,6 +158,30 @@ def app():
         st.caption(RQ)
         st.caption("Simplified, illustrative equations chosen for whole-number answers.")
 
+    with st.container(key="catto_lab_content"):
+        st.markdown(f"""<style>
+.st-key-catto_lab_content {{max-width:1100px;margin-inline:auto;padding-bottom:2rem}}
+.st-key-catto_lab_content p, .st-key-catto_lab_content li {{font-size:1.05rem;line-height:1.65}}
+.st-key-catto_lab_content li {{margin-bottom:.35rem}}
+.st-key-catto_lab_content h4 {{margin-top:1.6rem;margin-bottom:.4rem}}
+.st-key-catto_lab_content [data-testid="stTabs"] button p {{font-size:1rem;font-weight:600}}
+.st-key-catto_lab_content [data-testid="stTabs"] [data-baseweb="tab-panel"] {{padding-top:1rem}}
+.st-key-catto_lab_content [data-testid="stTable"] table {{font-size:.98rem}}
+.st-key-catto_lab_content [data-testid="stTable"] td, .st-key-catto_lab_content [data-testid="stTable"] th
+    {{padding:.55rem .75rem;vertical-align:top;line-height:1.5}}
+.st-key-catto_lab_content [data-testid="stNumberInput"] {{margin-bottom:.35rem}}
+.catto-lab-banner {{background:{NAVY};color:white;padding:18px 22px;border-radius:8px;margin-bottom:18px}}
+.catto-lab-banner h2 {{margin:0;font-size:1.45rem;color:white}}
+.catto-lab-banner p {{margin:6px 0 0 0;opacity:.92}}
+.catto-lab-rolebox {{border-left:6px solid {GOLD};background:#FBF3E4;color:#1C2B4A;
+    padding:12px 16px;border-radius:6px;margin:8px 0 20px;line-height:1.6}}
+.catto-lab-eq {{font-family:'Courier New',monospace;font-size:1.1rem;background:#F5F0E8;color:#1C2B4A;
+    padding:12px 16px;border-radius:6px;margin:6px 0 10px;line-height:1.8}}
+</style>""", unsafe_allow_html=True)
+        render_lab(role, page)
+
+
+def render_lab(role, page):
     st.markdown(f"<div class='catto-lab-banner'><h2>Module 12 Urban Policy Lab · The Catto Scholarship</h2><p>{RQ}</p></div>",
                 unsafe_allow_html=True)
     st.subheader(page)
@@ -171,12 +190,15 @@ def app():
     if page == PAGES[0]:
         role_box(role, 0, "Choose your role in the sidebar, then go to your Activity B page.")
         st.markdown("#### 🏦 The policy brief")
-        st.markdown("""The Philadelphia city government is evaluating education trends following the Covid-19 pandemic, noting:
+        with st.container(border=True):
+            st.markdown("""The Philadelphia city government is evaluating education trends following the Covid-19 pandemic, noting:
 - Many Philadelphia high school seniors are not pursuing a college education (*low matriculation and attendance*).
 - Those attending college often start but do not complete a degree (*low degree completion*).
 
 As a result, the city is considering tuition subsidies at the **Community College of Philadelphia**, and it has contracted your
 Policy Research Group to support its decision. Your hypothesis is already in your packet from the lecture day.""")
+            st.link_button("Read about the Octavius Catto Scholarship", CATTO_URL)
+        st.markdown(f"[Get the student packet from the Module 12 syllabus]({PACKET_PAGE})")
         st.markdown("#### 💼 What is the division of labor?")
         st.markdown("Each person in your group has strengths and weaknesses. It is not realistic for everyone to complete the same activities "
                     "and reach the same depth of understanding. You are all capable of understanding math expressions; you have simply had different "
@@ -283,23 +305,26 @@ Policy Research Group to support its decision. Your hypothesis is already in you
     # ===================================================================== B.2
     elif page == PAGES[2]:
         role_box(role, 2, "This page is for the quantitative strand (Project Manager, Analyst I, Analyst II).")
-        st.markdown("<div class='catto-lab-eq'>Equation A · PMB = 100 − 5Q &nbsp;&nbsp; Equation B · PMC = 16 + 2Q &nbsp;&nbsp; Equation C · SMB = 114 − 5Q</div>",
-                    unsafe_allow_html=True)
+        e1, e2, e3 = st.columns(3)
+        e1.markdown("<div class='catto-lab-eq'><b>Equation A · PMB</b><br>100 − 5Q</div>", unsafe_allow_html=True)
+        e2.markdown("<div class='catto-lab-eq'><b>Equation B · PMC</b><br>16 + 2Q</div>", unsafe_allow_html=True)
+        e3.markdown("<div class='catto-lab-eq'><b>Equation C · SMB</b><br>114 − 5Q</div>", unsafe_allow_html=True)
         st.caption("Q = thousands of full-time students per year · P = hundreds of dollars per student per year · E = 14 ($1,400 per student)")
         st.markdown("✋🏽 **Hint:** Researchers have already compiled data and identified the equations that represent this market. They have been "
                     "simplified to linear equations to support your understanding. Solve on paper first, then check here.")
         s12, s3, s4, s5, s6 = st.tabs(["Steps 1–2 · Market", "Step 3 · Social optimum", "Step 4 · Under-provision",
                                         "Step 5 · Subsidy, DWL, budget", "Step 6 · Graph to scale"])
         with s12:
-            st.markdown("Market equilibrium without the externality is where **PMB = PMC**.  \n"
-                        "**Method 1 · Graph in Desmos (Analyst II):** at desmos.com/calculator, type `y = 100 - 5x` and `y = 16 + 2x`. Label your axes (wrench icon) and **color-code** your lines; click the intersection.  \n"
-                        "**Method 2 · Compute with algebra (Analyst I):** set Equation A equal to Equation B and solve 100 − 5Q = 16 + 2Q, then Pm = PMB(Qm).  \n"
+            st.markdown("Market equilibrium without the externality is where **PMB = PMC**.\n\n"
+                        "**Method 1 · Graph in Desmos (Analyst II):** at [desmos.com/calculator](https://www.desmos.com/calculator), "
+                        "type `y = 100 - 5x` and `y = 16 + 2x`. Label your axes (wrench icon) and **color-code** your lines; click the intersection.\n\n"
+                        "**Method 2 · Compute with algebra (Analyst I):** set Equation A equal to Equation B and solve 100 − 5Q = 16 + 2Q, then Pm = PMB(Qm).\n\n"
                         "📸 Be sure to take a screenshot to include in your policy brief.")
             c1, c2 = st.columns(2)
             with c1: check("Qm (thousand students)", "p_qm", QM, "collect Q terms: 84 = 7Q.")
             with c2: check("Pm (hundreds of $)", "p_pm", PM, "plug Qm into PMB = 100 − 5Q.")
         with s3:
-            st.markdown("The social optimum takes the external benefit into account: it is where **SMB = PMC**. Build off your graph from Steps 1–2.  \n"
+            st.markdown("The social optimum takes the external benefit into account: it is where **SMB = PMC**. Build off your graph from Steps 1–2.\n\n"
                         "**Method 1:** add `y = 114 - 5x` to your Desmos graph in a new color.  **Method 2:** solve 114 − 5Q = 16 + 2Q, then Ps = PMC(Qs).")
             c1, c2 = st.columns(2)
             with c1: check("Qs (thousand students)", "p_qs", QS, "98 = 7Q.")

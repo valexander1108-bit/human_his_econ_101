@@ -206,6 +206,7 @@ def render_module_block(module: dict, open_module_id: int | None = None):
             st.markdown("#### Economic Models")
             for model in models:
                 st.markdown(f"- [📊 {model['label']}]({model['url']})")
+            _render_file_downloads(materials.get("model_handouts", []), module_id)
 
         st.markdown("#### Independent Practice")
         khan = materials.get("khan", [])

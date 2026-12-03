@@ -58,3 +58,24 @@ def test_archive_photographs_load():
         "Reigart (1835), page 4",
         "Reigart (1835), page 5",
     ]
+
+
+def test_start_page_links_to_scholarship_and_packet():
+    at = _app()
+    scholarship = next(button.proto for button in at.get("link_button")
+                       if button.proto.label == "Read about the Octavius Catto Scholarship")
+    assert scholarship.url == (
+        "https://www.ccp.edu/admission-aid/paying-college/scholarships/octavius-catto-scholarship"
+    )
+    assert any("](?view=syllabus&open_module=12)" in paragraph.value for paragraph in at.markdown)
+
+
+def test_module_12_syllabus_downloads_the_updated_student_packet():
+    at = AppTest.from_file(APP_PATH, default_timeout=60)
+    at.query_params["view"] = "syllabus"
+    at.query_params["open_module"] = "12"
+    at.run()
+    assert not at.exception, at.exception
+    downloads = [button.proto for button in at.get("download_button") if "Catto" in button.proto.label]
+    assert [button.label for button in downloads] == ["Download Catto Lab Student Packet (Word)"]
+    assert downloads[0].url.endswith(".docx")

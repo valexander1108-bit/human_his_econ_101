@@ -985,6 +985,9 @@ MICRO_MODULES = [{'id': 1,
                             'url': '?model=Externalities%20and%20Pigouvian%20Policy'},
                            {'label': 'Tax Incidence', 'url': '?model=Tax%20Incidence'},
                            {'label': 'Catto Policy Lab', 'url': '?model=Catto%20Policy%20Lab'}],
+                'model_handouts': [{'label': 'Catto Lab Student Packet (Word)',
+                                    'path': Path(__file__).resolve().parent / 'data' / 'catto materials'
+                                    / 'Module_12_Urban_Policy_Lab_Packet_2.docx'}],
                 'readings': [{'chapter': 12,
                               'label': 'OpenStax Ch 12: Environmental Protection and Negative '
                                        'Externalities',
