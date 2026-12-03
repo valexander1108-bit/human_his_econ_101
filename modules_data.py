@@ -707,7 +707,7 @@ MICRO_MODULES = [{'id': 1,
                        '- **AVC**\n'
                        '- **MC**\n'
                        '- **LRAC**',
-  'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Explore a sample problem to distinguish between accounting and economic profits.\n- **Part 2:** Develop an understanding of the four types of markets and how we will explore firm behavior within them.\n- **Part 3:** Engage with a Manager at a large firm to explore firm structure and decision making.\n- **Part 4:** Develop familiarity with short-run production for a firm, distinguishing between total, average, and marginal product.\n- **Part 5:** Develop familiarity with short-run costs of a firm, distinguishing between total, average and marginal cost.\n- **Part 6:** Apply what you have learned in previous sections to explore economies of scale and differences between long-run and short-run productions and costs.',
+  'tier2_solid': '### Main Learning Objectives (Tier 2)\n\nThese objectives guide the module and are the basis for assessment. By the end of this module, students should be able to do the following.\n\n- **Part 1:** Explore a sample problem to distinguish between accounting and economic profits.\n- **Part 2:** Develop an understanding of the four types of markets and how we will explore firm behavior within them.\n- **Part 3:** Engage with a Manager at a large firm to explore firm structure and decision making.\n- **Part 4:** Develop familiarity with short-run production for a firm, distinguishing between total, average, and marginal product.\n- **Part 5:** Develop familiarity with short-run costs of a firm, distinguishing between total, average and marginal cost.\n- **Part 6:** Distinguish increasing, constant, and decreasing returns to scale. Explain how long-run average total cost forms the lower envelope of short-run average total cost curves.',
   'tier3_extensions': '#### Tier 3 — Quantitative Extension\n'
                       '\n'
                       'Tier 3 is a quantitative extension for deeper work: advanced algebra, '
@@ -725,7 +725,8 @@ MICRO_MODULES = [{'id': 1,
   'materials': {'models': [{'label': 'Economic vs Accounting Profit',
                             'url': '?model=Economic%20vs%20Accounting%20Profit'},
                            {'label': 'Cost of Production', 'url': '?model=Cost%20of%20Production'},
-                           {'label': 'Economies of Scale', 'url': '?model=Economies%20of%20Scale'}],
+                           {'label': 'Returns to Scale and Long-Run Average Total Cost',
+                            'url': '?model=Returns%20to%20Scale%20and%20Long-Run%20Average%20Total%20Cost'}],
                 'readings': [{'chapter': 7,
                               'label': 'OpenStax Ch 7: Production, Costs, and Industry Structure',
                               'url': 'https://openstax.org/books/principles-microeconomics-3e/pages/7-introduction-to-production-costs-and-industry-structure'}],

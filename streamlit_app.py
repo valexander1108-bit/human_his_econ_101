@@ -101,7 +101,7 @@ MODULES = {
     MODULE_LABELS[9]: [
         "Economic vs Accounting Profit",
         "Cost of Production",
-        "Economies of Scale",
+        "Returns to Scale and Long-Run Average Total Cost",
     ],
     MODULE_LABELS[10]: [
         "Perfect Competition: Profit Maximization",
@@ -156,6 +156,7 @@ MODEL_LINK_ALIASES = {
     "Government Intervention: Price Floor": "Price Floor",
     "Government Intervention: Price Ceiling": "Price Ceiling",
     "Derived Demand and VMP": "Derived Demand: MRP and VMP",
+    "Economies of Scale": "Returns to Scale and Long-Run Average Total Cost",
     "Long-Run Equilibrium and Firm Exit": "Long-Run Equilibrium: Entry and Exit",
     "Monopoly and Monopolistic Competition": "Monopoly: Profit Maximization",
     "Malthusian Trap and Demographic Transition": "Global GDP over Time",
@@ -287,8 +288,9 @@ def run_page(page_name: str):
         from apps.shutdown_point import app as shutdown_app; shutdown_app()
     elif page_name == "Long-Run Equilibrium: Entry and Exit":
         from apps.long_run_exit import app as long_run_exit_app; long_run_exit_app()
-    elif page_name == "Economies of Scale":
-        from apps.remaining_models import economies_scale_app; economies_scale_app()
+    elif page_name == "Returns to Scale and Long-Run Average Total Cost":
+        from apps.returns_to_scale import app as returns_to_scale_app
+        returns_to_scale_app()
     elif page_name == "Monopoly: Profit Maximization":
         from apps.imperfect_competition import app as monopoly_app; monopoly_app()
     elif page_name == "Monopolistic Competition: Entry, Exit, and Zero Profit":

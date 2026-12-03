@@ -200,39 +200,57 @@ def lorenz_gini_app():
 
     default_shares = [4.0, 9.0, 15.0, 23.0, 49.0]
     shares = []
-    st.sidebar.markdown("**Income shares by quintile**")
-    for idx, default in enumerate(default_shares, 1):
-        shares.append(st.sidebar.number_input(f"Quintile {idx} share (%)", 0.0, 100.0, default, 0.5))
+    with st.sidebar.expander("Income shares by quintile", expanded=False):
+        st.caption("Enter shares from the lowest-income fifth to the highest-income fifth.")
+        for idx, default in enumerate(default_shares, 1):
+            shares.append(st.number_input(f"Quintile {idx} share (%)", 0.0, 100.0, default, 0.5))
 
     total = sum(shares)
-    normalized = np.array(shares) / total if total else np.array(default_shares) / 100
+    if total == 0:
+        st.warning("Enter at least one positive income share to draw a Lorenz curve.")
+        return
+    if any(lower > higher for lower, higher in zip(shares, shares[1:])):
+        st.warning("Enter shares in ascending order, from the lowest-income quintile to the highest-income quintile.")
+        return
+    if not np.isclose(total, 100):
+        st.caption(f"The entered shares sum to {total:g}%. The chart rescales them to a total of 100%.")
+    normalized = np.array(shares) / total
     cumulative_income = np.r_[0, np.cumsum(normalized)]
     cumulative_population = np.linspace(0, 1, len(cumulative_income))
-    gini = 1 - 2 * np.trapz(cumulative_income, cumulative_population)
+    area_under_curve = np.sum(np.diff(cumulative_population) * (cumulative_income[:-1] + cumulative_income[1:]) / 2)
+    gini = float(np.clip(1 - 2 * area_under_curve, 0, 1))
+    labels = point_labels(len(cumulative_income))
 
     table = pd.DataFrame(
         {
+            "Point": labels[1:],
             "Quintile": ["Lowest 20%", "Second 20%", "Third 20%", "Fourth 20%", "Top 20%"],
             "Share of total income (%)": np.round(normalized * 100, 2),
             "Cumulative income share (%)": np.round(cumulative_income[1:] * 100, 2),
             "Perfectly equal (%)": [20, 40, 60, 80, 100],
         }
     )
-    st.dataframe(table, use_container_width=True, hide_index=True)
-
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=cumulative_population, y=cumulative_population, name="Perfect equality", line=dict(width=2, dash="dash", color=SAGE)))
-    fig.add_scatter(x=cumulative_population, y=cumulative_income, name="Lorenz curve", mode="lines+markers",
-                    fill="tonexty", marker=dict(size=8), line=dict(width=3, color=RED),
-                    hovertemplate="Bottom %{x:.0%} of households<br>%{y:.1%} of income<extra></extra>")
-    fig.update_xaxes(title="Cumulative population share", tickformat=".0%")
-    fig.update_yaxes(title="Cumulative income share", tickformat=".0%")
+    fig.add_trace(go.Scatter(x=cumulative_population, y=cumulative_population, name="Perfect equality", mode="lines",
+                             line=dict(width=2, dash="dash", color=SAGE)))
+    fig.add_scatter(x=cumulative_population, y=cumulative_income, name="Lorenz curve", mode="lines+markers+text",
+                    text=labels, textposition=["top right", "top left", "top left", "top left", "top left", "bottom right"],
+                    cliponaxis=False, fill="tonexty", fillcolor="rgba(178,63,53,0.22)",
+                    marker=dict(size=8), line=dict(width=3, color=RED),
+                    hovertemplate="Bottom %{x:.0%} of households<br>%{y:.1%} of income<extra>Point %{text}</extra>")
+    fig.update_xaxes(title="Cumulative population share", tickformat=".0%", range=[0, 1], constrain="domain")
+    fig.update_yaxes(title="Cumulative income share", tickformat=".0%", range=[0, 1], constrain="domain",
+                     scaleanchor="x", scaleratio=1)
     st.plotly_chart(styled(fig), use_container_width=True, key="lorenz_gini")
 
     st.metric("Approximate Gini coefficient", f"{gini:.3f}")
+    with st.expander("Quintile data table", expanded=False):
+        st.dataframe(table, use_container_width=True, hide_index=True)
     if st.toggle("Full analysis", value=False, key="lorenz_gini_analysis"):
         st.markdown(
-            "The Lorenz curve plots cumulative income against cumulative population. The Gini coefficient is the area between the equality line and the Lorenz curve divided by the total area under equality."
+            "The Lorenz curve plots cumulative income against cumulative population. The Gini coefficient is the area "
+            "between the equality line and the Lorenz curve divided by the area under the equality line. "
+            "Straight lines between quintiles give an estimate because the data group households into fifths."
         )
 
 
@@ -534,92 +552,6 @@ def cost_production_app():
         st.latex(r"TC=FC+VC,\qquad ATC=AVC+AFC,\qquad MC=\frac{\Delta TC}{\Delta Q}")
         if crossings:
             st.markdown("The diamonds mark the outputs where the smooth marginal cost curve crosses the average cost curves.")
-
-
-def economies_scale_app():
-    st.subheader("Economies of Scale")
-    st.markdown(
-        "Each short-run average cost curve (SRAC) holds plant size fixed. In the long run, a firm can "
-        "choose its plant size, so long-run average cost (LRAC) is the lowest cost available at each output."
-    )
-    selected_q = st.sidebar.slider("Output to compare", 20, 170, 77, 1, key="scale_output")
-    five_plants = st.sidebar.toggle(
-        "Limit the firm to five plant sizes", value=False, key="scale_five_plants",
-        help="With only five sizes, the long-run curve follows the lowest available short-run curve and switches plants at their intersections.",
-    )
-
-    plant_outputs = np.array([35, 65, 95, 125, 155])
-    labels = point_labels(len(plant_outputs))
-    capacity_crossings = (plant_outputs[1:] + plant_outputs[:-1]) / 2
-    mes = 95
-    q = np.unique(np.r_[np.linspace(20, 170, 500), capacity_crossings, plant_outputs, selected_q])
-
-    def flexible_cost(output):
-        return 12 + 0.0014 * (output - mes)**2
-
-    def plant_cost(output, plant_output):
-        return flexible_cost(output) + 0.011 * (output - plant_output)**2
-
-    def available_cost(output):
-        return plant_cost(output, plant_outputs[:, None]).min(axis=0) if five_plants else flexible_cost(output)
-
-    fig = go.Figure()
-    for plant, label, color in zip(plant_outputs, labels, ("#33658A", "#656B9B", "#B38210", "#3D817B", "#A45363")):
-        visible_q = q[np.abs(q - plant) <= 31]
-        fig.add_scatter(
-            x=visible_q, y=plant_cost(visible_q, plant), mode="lines", name=f"SRAC {label}",
-            line=dict(color=color, width=2),
-            hovertemplate="Q = %{x:.1f}<br>Average cost = $%{y:.2f}<extra>%{fullData.name}</extra>",
-        )
-        fig.add_shape(
-            type="line", x0=plant, x1=plant, y0=9, y1=flexible_cost(plant), layer="below",
-            line=dict(color=color, width=1, dash="dot"),
-        )
-    fig.add_scatter(
-        x=q, y=available_cost(q), mode="lines", name="LRAC", line=dict(color=GREEN, width=5),
-        hovertemplate="Q = %{x:.1f}<br>Lowest average cost = $%{y:.2f}<extra>LRAC</extra>",
-    )
-    fig.add_scatter(
-        x=plant_outputs, y=flexible_cost(plant_outputs), mode="markers+text",
-        name="Plant contact points", text=labels, textposition="bottom center", showlegend=False,
-        marker=dict(size=9, color=GREEN, line=dict(color="white", width=1)),
-        hovertemplate="Plant %{text}<br>Q = %{x}<br>Average cost = $%{y:.2f}<extra>LRAC touches SRAC</extra>",
-    )
-    selected_cost = float(available_cost(np.array([selected_q]))[0])
-    fig.add_vline(x=selected_q, line=dict(color=BROWN, dash="dash", width=1.5))
-    fig.add_scatter(
-        x=[selected_q], y=[selected_cost], mode="markers", name="Selected output",
-        marker=dict(size=12, symbol="diamond-open", color=BROWN, line=dict(width=2)),
-        hovertemplate="Q = %{x}<br>Lowest average cost = $%{y:.2f}<extra>Selected output</extra>",
-    )
-    fig.update_xaxes(title="Quantity of output per period", range=[19, 171])
-    fig.update_yaxes(title="Average cost ($ per unit)", range=[9, 32])
-    st.plotly_chart(styled(fig), use_container_width=True, key="scale")
-
-    minimum, selected, plant_metric = st.columns(3)
-    minimum.metric("Minimum efficient scale", f"{mes} units")
-    selected.metric(f"Lowest cost at {selected_q} units", f"${selected_cost:.2f} per unit")
-    if five_plants:
-        costs = plant_cost(selected_q, plant_outputs)
-        best = ", ".join(label for label, cost in zip(labels, costs) if np.isclose(cost, selected_cost))
-        plant_metric.metric("Lowest-cost plant", best)
-        st.caption(
-            "With five sizes, the long-run curve switches plants at their intersections. "
-            "The lowest-cost plant for a given output can be operating above or below the output at its own SRAC minimum."
-        )
-    else:
-        plant_metric.metric("Cost at minimum efficient scale", f"${flexible_cost(mes):.2f} per unit")
-        st.caption(
-            "With any plant size available, the smooth LRAC touches each example SRAC where that plant "
-            "is best suited to the chosen output. Economies of scale lower LRAC up to point c. "
-            "Diseconomies raise LRAC beyond c."
-        )
-
-    if st.toggle("Full analysis", value=False, key="scale_analysis"):
-        st.markdown(
-            "Moving along a single SRAC changes output within a fixed plant. Moving along LRAC lets the firm "
-            "resize its plant. The minimum efficient scale is the smallest output that attains the lowest LRAC."
-        )
 
 
 def game_theory_app():

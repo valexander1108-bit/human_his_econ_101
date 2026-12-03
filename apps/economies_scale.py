@@ -1,1 +1,1 @@
-from apps.remaining_models import economies_scale_app as app
+from apps.returns_to_scale import app
