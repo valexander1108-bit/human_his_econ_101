@@ -66,7 +66,7 @@ def render_course_content():
         st.markdown("""
 - **Intuition & Big Ideas** build economic intuition before you work with formal tools.
 - **Main Learning Objectives (Tier 2)** guide all practice and assessments. Apply proportional reasoning, graphs, tables, linear equations and systems, slopes, intercepts, midpoint and percent-change formulas, and area calculations to economic models.
-- **Supporting Vocabulary (Tier 1)** helps you review key terms and skills used in the main objectives, including ratios, percents, decimals, fractions, coordinate graphs, slope as rise over run, and tables that show marginal change.
+- **Flash Card Definitions (Tier 1)** helps you review key terms and skills used in the main objectives, including ratios, percents, decimals, fractions, coordinate graphs, slope as rise over run, and tables that show marginal change.
 - **Tier 3 — Quantitative Extension and Primary Readings** offers optional primary readings, model critique, and quantitative work with advanced algebra, introductory calculus, linear algebra, coding, simulation, and data analysis.
 """)
         st.markdown("""
@@ -221,8 +221,8 @@ def render_module_block(module: dict, open_module_id: int | None = None):
             st.markdown("---")
             st.markdown(module.get("tier2_solid", "### Main Learning Objectives (Tier 2)\n_Coming soon._"))
             vocabulary = module.get("tier1_definitions", "_Coming soon._")
-            with st.expander("Supporting Vocabulary (Tier 1)", expanded=False):
-                st.markdown(vocabulary.removeprefix("#### Supporting Vocabulary (Tier 1)\n\n"))
+            with st.expander("Flash Card Definitions (Tier 1)", expanded=False):
+                st.markdown(vocabulary.removeprefix("#### Flash Card Definitions (Tier 1)\n\n"))
             extensions_text = module.get("tier3_extensions")
             primary_texts = materials.get("primary_texts", [])
             if extensions_text or primary_texts:
