@@ -7,6 +7,7 @@ import streamlit.components.v1 as components
 from modules_data import MICRO_MODULES
 from data.module_summaries import MODULE_SUMMARIES
 from data.module_titles import module_heading
+from data.tier3_content import TIER3_EXAMPLES, TIER3_TEMPLATE, TIER3_TITLE
 
 
 def _module_anchor(display_title: str) -> str:
@@ -67,7 +68,7 @@ def render_course_content():
 - **Intuition & Big Ideas** build economic intuition before you work with formal tools.
 - **Main Learning Objectives (Tier 2)** guide all practice and assessments. Apply proportional reasoning, graphs, tables, linear equations and systems, slopes, intercepts, midpoint and percent-change formulas, and area calculations to economic models.
 - **Supporting Vocabulary (Tier 1)** helps you review key terms and skills used in the main objectives, including ratios, percents, decimals, fractions, coordinate graphs, slope as rise over run, and tables that show marginal change.
-- **Tier 3 — Quantitative Extension and Primary Readings** offers optional primary readings, model critique, and quantitative work with advanced algebra, introductory calculus, linear algebra, coding, simulation, and data analysis.
+- **Tier 3: Quantitative Extension (MIT 14.01 Level)** offers optional work with algebra, simple derivatives, and model critique, alongside primary readings.
 """)
         st.markdown("""
 ### Required Materials
@@ -223,20 +224,17 @@ def render_module_block(module: dict, open_module_id: int | None = None):
             vocabulary = module.get("tier1_definitions", "_Coming soon._")
             with st.expander("Supporting Vocabulary (Tier 1)", expanded=False):
                 st.markdown(vocabulary.removeprefix("#### Supporting Vocabulary (Tier 1)\n\n"))
-            extensions_text = module.get("tier3_extensions")
             primary_texts = materials.get("primary_texts", [])
-            if extensions_text or primary_texts:
-                with st.expander("Tier 3 — Quantitative Extension and Primary Readings", expanded=False):
-                    if extensions_text:
-                        st.markdown(extensions_text.removeprefix("#### Tier 3 — Quantitative Extension\n\n"))
-                    if primary_texts:
-                        st.markdown("#### Primary Readings")
-                        for pt in primary_texts:
-                            note = pt.get("note")
-                            meta_parts = [pt.get("tradition"), pt.get("era")]
-                            meta = f" ({', '.join([m for m in meta_parts if m])})" if any(meta_parts) else ""
-                            note_suffix = f" — {note}" if note else ""
-                            st.markdown(f"- [{pt['label']}]({pt['url']}){note_suffix}{meta}")
+            with st.expander(TIER3_TITLE, expanded=False):
+                st.markdown(TIER3_TEMPLATE.format(example=TIER3_EXAMPLES[module_id]), unsafe_allow_html=True)
+                if primary_texts:
+                    st.markdown("#### Primary Readings")
+                    for pt in primary_texts:
+                        note = pt.get("note")
+                        meta_parts = [pt.get("tradition"), pt.get("era")]
+                        meta = f" ({', '.join([m for m in meta_parts if m])})" if any(meta_parts) else ""
+                        note_suffix = f" — {note}" if note else ""
+                        st.markdown(f"- [{pt['label']}]({pt['url']}){note_suffix}{meta}")
 
         st.markdown("---")
         st.markdown(f"### Module {module['id']} Course Materials")
