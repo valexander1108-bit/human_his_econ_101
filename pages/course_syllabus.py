@@ -346,14 +346,6 @@ Economics leans on proportional reasoning, linear relationships on a quadrant pl
 - **Main Learning Objectives (Tier 2)** ask students to apply proportional reasoning, linear equations, slopes, intercepts, systems of equations, midpoint and percent-change formulas, and areas to economic models. These skills guide assessment.
 - **Supporting Vocabulary (Tier 1)** covers core vocabulary, ratios, percents, decimals, fractions, coordinate-plane reading, slope as rise over run, and simple tables that show marginal change.
 - **Tier 3 — Quantitative Extension and Primary Readings** includes optional work with advanced algebra, introductory calculus, linear algebra, coding, simulation, and data analysis alongside the module's primary readings.
-
-**Where it shows up**
-- Modules 1–4: slopes, intercepts, and 2×2 systems for equilibrium; triangle/rectangle areas for surplus and DWL; percent changes for shocks.
-- Modules 5–8: VMP tables, Lorenz curves, Gini estimates, simple payoff matrices, technology diffusion graphs, and algebraic examples of credit constraints.
-- Modules 9–11: turning tables into MC/ATC/AVC, MR = MC decisions, profit boxes, HHI calculations, and payoff matrices.
-- Module 12: wedge diagrams for externalities, triangle areas for DWL, elasticity logic for tax incidence, and public-goods payoff examples.
-
-Coding, calculus, linear algebra, simulations, proofs, and nonlinear derivations belong in Tier 3, the quantitative extension, unless an activity explicitly labels them as optional enrichment.
 """)
         st.caption("All practice materials and assessments align to these objectives. Recommended prerequisite: Algebra 1.")
 
