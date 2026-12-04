@@ -1,3 +1,4 @@
+# Community Cloud rebuild for the syllabus updates through f13867d.
 streamlit>=1.50,<1.53
 plotly>=5.20,<6
 pandas>=2.2,<3
